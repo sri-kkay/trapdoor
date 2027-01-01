@@ -123,7 +123,9 @@ enum Script {
         return NSColor(hue: o.hueComponent, saturation: min(0.72, max(0.38, o.saturationComponent)), brightness: max(0.9, o.brightnessComponent), alpha: 1)
     }
     private nonisolated static func near(_ b: [(w: Double, r: Double, g: Double, b: Double)], _ i: Int) -> (w: Double, r: Double, g: Double, b: Double) {
-        [b[(i + 23) % 24], b[i], b[(i + 1) % 24]].reduce((0, 0, 0, 0)) { ($0.0 + $1.w, $0.1 + $1.r, $0.2 + $1.g, $0.3 + $1.b) }
+        var t = (w: 0.0, r: 0.0, g: 0.0, b: 0.0)
+        for k in [(i + 23) % 24, i, (i + 1) % 24] { t.w += b[k].w; t.r += b[k].r; t.g += b[k].g; t.b += b[k].b }
+        return t
     }
     /// Timed lyrics from lrclib.net, a free public library. Only the song's name, artist, album and length are sent.
     private func words(_ t: Track) async {

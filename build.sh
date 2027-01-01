@@ -5,7 +5,7 @@
 #   --zip      also makes build/Trapdoor.zip, signed without anyone's name, for a release
 set -e
 cd "$(dirname "$0")"
-VERSION=1.1.0
+VERSION=1.2.0
 APP="build/Trapdoor.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 MODE=(-O -whole-module-optimization -num-threads 8); [[ " $* " == *" --fast "* ]] && MODE=(-D TESTING -Onone -whole-module-optimization -num-threads 8)

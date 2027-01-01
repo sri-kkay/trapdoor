@@ -32,7 +32,7 @@ enum App {
             case "focus": if let m = Int(x), (1...779).contains(m) { Focus.shared.start(m) }
             case "lockpreview": LockScreen.shared.preview()
             #if TESTING
-            case "demo": x == "pods" ? Pods.shared.demo() : x == "voice" ? Voice.shared.demo() : x.hasPrefix("snap") ? Snap.shared.demo(x) : Agenda.shared.demo()
+            case "demo": x == "awake" ? Caffeine.shared.toggle() : x == "pods" ? Pods.shared.demo() : x == "voice" ? Voice.shared.demo() : x.hasPrefix("snap") ? Snap.shared.demo(x) : Agenda.shared.demo()
             #endif
             default: break
             }

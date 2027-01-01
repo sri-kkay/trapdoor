@@ -34,6 +34,7 @@ import EventKit
         }
         if level > s.lowBattery || plugged { warned = false }
         ready = true
+        Caffeine.shared.review()
     }
     #if TESTING
     func pose() { level = 82; minutes = 372; plugged = false; charging = false }
@@ -44,22 +45,66 @@ import EventKit
 
 // MARK: Caffeinate
 
+/// What closing the lid does while Caffeinate is on.
+enum LidMode: String, Codable, CaseIterable {
+    case sleep, plugged, battery, always
+    var title: String { switch self { case .sleep: "No, sleep as usual"; case .plugged: "Only while plugged in"; case .battery: "Until the battery gets low"; case .always: "Always" } }
+    func holds(level: Int, plugged: Bool, limit: Int) -> Bool {
+        switch self { case .sleep: false; case .plugged: plugged; case .battery: plugged || level > limit; case .always: true }
+    }
+}
+
+/// macOS's own switch for "closing the lid sleeps the Mac". It needs no password, but it outlives the app, so a crash is tidied up at the next launch.
+@MainActor enum Lid {
+    private static let port = IOPMFindPowerManagement(mach_port_t(MACH_PORT_NULL))
+    private(set) static var held: Bool {
+        get { UserDefaults.standard.bool(forKey: "lidHeld") }
+        set { if newValue != held { UserDefaults.standard.set(newValue, forKey: "lidHeld") } }
+    }
+    static func hold(_ on: Bool) {
+        guard on || held else { return }
+        var v: UInt64 = on ? 1 : 0
+        guard IOConnectCallScalarMethod(port, UInt32(kPMSetClamshellSleepState), &v, 1, nil, nil) == kIOReturnSuccess else { return }
+        held = on
+        if !on { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if !held, closed, !otherScreen { IOPMSleepSystem(port) } } }   // the lid is already down, so closing it can no longer do this
+    }
+    private static var closed: Bool {
+        let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain")); defer { IOObjectRelease(root) }
+        return IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, nil, 0)?.takeRetainedValue() as? Bool ?? false
+    }
+    private static var otherScreen: Bool {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 8), n: UInt32 = 0
+        CGGetOnlineDisplayList(8, &ids, &n); return ids.prefix(Int(n)).contains { CGDisplayIsBuiltin($0) == 0 }
+    }
+}
+
 @MainActor final class Caffeine: ObservableObject {
     static let shared = Caffeine()
     @Published private(set) var on = false
-    private var id: IOPMAssertionID = 0, timer: Timer?
+    private var ids: [IOPMAssertionID] = [], timer: Timer?, watch: Timer?
     func toggle() { on ? stop() : start() }
     func start() {
         guard !on else { return }
-        let s = Prefs.shared.s, kind = (s.caffeineDisplay ? kIOPMAssertPreventUserIdleDisplaySleep : kIOPMAssertPreventUserIdleSystemSleep) as CFString
-        on = IOPMAssertionCreateWithName(kind, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Trapdoor is keeping this Mac awake" as CFString, &id) == kIOReturnSuccess
+        let s = Prefs.shared.s
+        for kind in [kIOPMAssertPreventUserIdleSystemSleep] + (s.caffeineDisplay ? [kIOPMAssertPreventUserIdleDisplaySleep] : []) {
+            var id: IOPMAssertionID = 0
+            if IOPMAssertionCreateWithName(kind as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Trapdoor is keeping this Mac awake" as CFString, &id) == kIOReturnSuccess { ids.append(id) }
+        }
+        on = !ids.isEmpty; guard on else { return }
+        review()
+        watch = .scheduledTimer(withTimeInterval: 5, repeats: true) { _ in MainActor.assumeIsolated { Caffeine.shared.review() } }   // macOS can flip the lid switch back by itself
         if s.caffeineMinutes > 0 { timer = .scheduledTimer(withTimeInterval: Double(s.caffeineMinutes) * 60, repeats: false) { _ in MainActor.assumeIsolated { Caffeine.shared.stop() } } }
-        tap(); if s.peekCaffeine { NotchModel.shared.show(Peek(icon: "cup.and.saucer.fill", tint: Prefs.shared.accent, text: "Staying awake", trailing: "On")) }
+        tap(); if s.peekCaffeine { NotchModel.shared.show(Peek(icon: "cup.and.saucer.fill", tint: Prefs.shared.accent, text: Lid.held ? "Staying awake, lid closed too" : "Staying awake", trailing: "On")) }
     }
     func stop() {
         guard on else { return }
-        IOPMAssertionRelease(id); timer?.invalidate(); on = false
+        ids.forEach { IOPMAssertionRelease($0) }; ids = []; timer?.invalidate(); watch?.invalidate(); on = false; review()
         tap(); if Prefs.shared.s.peekCaffeine { NotchModel.shared.show(Peek(icon: "cup.and.saucer", tint: .white, text: "Sleep is back to normal", trailing: "Off")) }
+    }
+    /// Holds or lets go of the lid, whenever Caffeinate, the battery or the setting changes.
+    func review() {
+        let s = Prefs.shared.s, b = Battery.shared
+        Lid.hold(on && s.lidMode.holds(level: b.level, plugged: b.plugged, limit: s.lidLimit))
     }
 }
 

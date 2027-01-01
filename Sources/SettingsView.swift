@@ -29,7 +29,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .general: "hover click open delay haptic swipe login menu bar reset"; case .appearance: "glass black frosted gradient colour color accent theme corner radius shadow size width height rest"
         case .motion: "bounce spring blur speed feel"; case .widgets: "home album lyrics order compact tall dividers"; case .buttons: "icons order left right"; case .live: "waveform bars peek closed battery track volume brightness airpods headphones meeting join calendar zoom"; case .lock: "widgets locked weather music battery lyrics cards bars message countdown clock record"
         case .music: "spotify apple lyrics cover glow"; case .weather: "city fahrenheit celsius"; case .projects: "todo tasks steps lists projects obsidian vault notes neuralux claude code chats hide needs refresh"; case .focus: "dnd do not disturb block apps websites presets strict"
-        case .shelf: "files drag copy history password"; case .snap: "windows tile half third corner gap resize move"; case .voice: "microphone dictate talk speech record notes"; case .assistant: "api key claude model screenshot effort"; case .power: "awake sleep low battery"; case .permissions: "allow privacy access"
+        case .shelf: "files drag copy history password"; case .snap: "windows tile half third corner gap resize move"; case .voice: "microphone dictate talk speech record notes"; case .assistant: "api key claude model screenshot effort"; case .power: "awake sleep low battery lid closed clamshell"; case .permissions: "allow privacy access"
         }
     }
     static let groups: [(String, [Pane])] = [("General", [.general, .permissions]), ("Notch", [.appearance, .motion, .widgets, .buttons, .live, .lock]), ("Widgets & Content", [.music, .weather, .projects, .focus, .shelf, .snap, .voice, .assistant, .power])]
@@ -364,7 +364,10 @@ struct PowerPane: View {
     @EnvironmentObject var p: Prefs
     var body: some View {
         Card(title: "Battery") { Switch(title: "Show time left next to the battery", on: $p.s.batteryTime); Slide(title: "Low battery warning", v: Binding(get: { Double(p.s.lowBattery) }, set: { p.s.lowBattery = Int($0) }), range: 5...50, step: 5) { "\(Int($0))%" } }
-        Card(title: "Caffeinate") { Pick(title: "Stay awake for", v: $p.s.caffeineMinutes, all: [(0, "Until I turn it off"), (30, "30 minutes"), (60, "1 hour"), (120, "2 hours"), (300, "5 hours")]); Switch(title: "Keep the screen on too", on: $p.s.caffeineDisplay) }
+        Card(title: "Caffeinate") { Pick(title: "Stay awake for", v: $p.s.caffeineMinutes, all: [(0, "Until I turn it off"), (30, "30 minutes"), (60, "1 hour"), (120, "2 hours"), (300, "5 hours")]); Switch(title: "Keep the screen on too", on: $p.s.caffeineDisplay)
+            Pick(title: "Stay on with the lid closed", note: "A closed Mac that stays on gets warm. Don't put it in a bag like that.", v: $p.s.lidMode, all: LidMode.allCases.map { ($0, $0.title) })
+            if p.s.lidMode == .battery { Slide(title: "Sleep again at", v: Binding(get: { Double(p.s.lidLimit) }, set: { p.s.lidLimit = Int($0) }), range: 5...80, step: 5) { "\(Int($0))%" } }
+        }.onChange(of: p.s.lidMode) { Caffeine.shared.review() }.onChange(of: p.s.lidLimit) { Caffeine.shared.review() }
     }
 }
 struct PermissionsPane: View {

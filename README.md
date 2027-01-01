@@ -32,7 +32,7 @@ Free, open source, no account, no tracking.
 **Everywhere else**
 - **Window snapping.** Drag a window to the notch and drop it on a half, a third or a corner.
 - **Lock screen.** A big album cover with lyrics, plus small bars for weather, battery, calendar and more. The notch itself can keep working there too (Settings → Lock Screen).
-- **Caffeinate.** One click keeps your Mac awake.
+- **Caffeinate.** One click keeps your Mac awake. It can stay on with the lid closed too: only while plugged in, until the battery drops to a level you pick, or always (Settings → Battery and Caffeinate).
 - **Your colors.** 8 themes, including one that follows the album cover.
 
 | To-dos | Assistant |

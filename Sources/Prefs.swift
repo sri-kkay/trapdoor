@@ -128,7 +128,7 @@ struct Settings: Codable, Equatable {
     // Assistant
     var model = "claude-opus-5-6", effort = "low", autoShot = true
     // Battery and caffeinate
-    var batteryTime = true, lowBattery = 20, caffeineMinutes = 0, caffeineDisplay = true
+    var batteryTime = true, lowBattery = 20, caffeineMinutes = 0, caffeineDisplay = true, lidMode = LidMode.sleep, lidLimit = 20
 }
 
 @MainActor final class Prefs: ObservableObject {

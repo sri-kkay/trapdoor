@@ -46,6 +46,8 @@ enum Check {
         l2.drop(Lists.first); l2.drop(trip ?? "")
         ok("to-dos: the first list stays, a deleted list takes its items", l2.lists.map(\.id) == [Lists.first] && l2.items.isEmpty)
         sources(ok)
+        ok("closed lid: each choice follows the battery and the charger", LidMode.battery.holds(level: 21, plugged: false, limit: 20) && !LidMode.battery.holds(level: 20, plugged: false, limit: 20) && LidMode.battery.holds(level: 5, plugged: true, limit: 20)
+            && LidMode.plugged.holds(level: 5, plugged: true, limit: 20) && !LidMode.plugged.holds(level: 100, plugged: false, limit: 20) && LidMode.always.holds(level: 1, plugged: false, limit: 20) && !LidMode.sleep.holds(level: 100, plugged: true, limit: 20))
         var shut = Settings(); shut.widgets = [.projects, .album, .clipboard, .calendar, .notes, .weather]
         ok("lock screen notch hides private widgets", NotchModel.widgets(shut, locked: true) == [.album, .weather] && NotchModel.widgets(shut, locked: false) == shut.widgets)
         shut.lockNotchAll = true

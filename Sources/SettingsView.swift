@@ -45,7 +45,7 @@ enum Pane: String, CaseIterable, Identifiable {
         if let p { SettingsState.shared.pane = p }
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-            w.title = "Notchlux Settings"; w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.isReleasedWhenClosed = false; w.appearance = NSAppearance(named: .darkAqua)
+            w.title = "Trapdoor Settings"; w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.isReleasedWhenClosed = false; w.appearance = NSAppearance(named: .darkAqua)
             w.minSize = NSSize(width: 780, height: 520); w.contentView = NSHostingView(rootView: SettingsView().environmentObject(Prefs.shared)); w.center(); w.delegate = closer
             window = w
         }
@@ -132,7 +132,7 @@ struct SettingsView: View {
                         }
                     }
                 }.scrollIndicators(.never)
-                Button { NSApp.terminate(nil) } label: { HStack(spacing: 11) { Image(systemName: "power").foregroundStyle(.red); Text("Quit Notchlux"); Spacer() }.font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 36).contentShape(Rectangle()) }.buttonStyle(.plain)
+                Button { NSApp.terminate(nil) } label: { HStack(spacing: 11) { Image(systemName: "power").foregroundStyle(.red); Text("Quit Trapdoor"); Spacer() }.font(.system(size: 13, weight: .medium)).padding(.horizontal, 12).frame(height: 36).contentShape(Rectangle()) }.buttonStyle(.plain)
             }.padding(.horizontal, 12).padding(.top, 46).padding(.bottom, 10).frame(width: 236).background(Color(white: 0.155))
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) { Text(state.pane.title).font(.system(size: 26, weight: .bold)).padding(.bottom, 4); pane }.padding(.horizontal, 28).padding(.top, 34).padding(.bottom, 30).frame(maxWidth: 720).frame(maxWidth: .infinity)
@@ -156,7 +156,7 @@ struct GeneralPane: View {
     var body: some View {
         if let rival {
             let name = rival.localizedName ?? "Another notch app"
-            Card(title: "\(name) is running too", note: "Both apps draw on the notch, so they overlap. Quit \(name) to use Notchlux alone.") { Button("Quit \(name)") { rival.terminate(); Task { try? await Task.sleep(for: .seconds(1)); look() } } }
+            Card(title: "\(name) is running too", note: "Both apps draw on the notch, so they overlap. Quit \(name) to use Trapdoor alone.") { Button("Quit \(name)") { rival.terminate(); Task { try? await Task.sleep(for: .seconds(1)); look() } } }
         }
         Card(title: "Opening") {
             Pick(title: "Open the notch on", v: $p.s.openOn, all: OpenOn.allCases.map { ($0, $0.rawValue) })
@@ -256,14 +256,14 @@ struct LivePane: View {
         Card(title: "While resting") { Switch(title: "Music", note: "Cover on the left, moving bars on the right.", on: $p.s.liveMusic); Switch(title: "Keep it while paused", on: $p.s.keepPaused); Switch(title: "Focus countdown", on: $p.s.liveFocus) }
         Card(title: "Bars") { Slide(title: "Count", v: Binding(get: { Double(p.s.bars) }, set: { p.s.bars = Int($0) }), range: 2...6, step: 1) { "\(Int($0))" }; Slide(title: "Thickness", v: $p.s.barWidth, range: 2...5, step: 0.5) { String(format: "%.1f pt", $0) }; Switch(title: "Colour from the album cover", on: $p.s.barsFromCover) }
         Card(title: "Meetings", note: "Counts down to calendar events that have a Zoom, Google Meet, Teams, Webex or FaceTime link. Google Calendar works once it is added in System Settings, Internet Accounts.") {
-            if a.status != .fullAccess { Row(title: "Notchlux cannot read your calendar yet") { Button("Allow") { a.ask() } } }
+            if a.status != .fullAccess { Row(title: "Trapdoor cannot read your calendar yet") { Button("Allow") { a.ask() } } }
             Switch(title: "Countdown with a Join button", on: $p.s.liveMeetings)
             Pick(title: "Show it", v: $p.s.meetingLead, all: [(5, "5 minutes before"), (10, "10 minutes before"), (15, "15 minutes before"), (30, "30 minutes before")])
         }
         Card(title: "Volume and brightness") {
             Switch(title: "Show volume in the notch", on: $p.s.peekVolume); Switch(title: "Show brightness in the notch", on: $p.s.peekBrightness)
-            Switch(title: "Hide Apple's own pop-ups", note: "Notchlux handles the volume and brightness keys instead of macOS.", on: $p.s.replaceHUD).onChange(of: p.s.replaceHUD) { _, _ in keys.update() }
-            if p.s.replaceHUD, !keys.allowed { Row(title: "Needs your permission", note: "This needs \(Control.name), which lets an app control your whole Mac and see everything. Notchlux only asks for the volume and brightness keys, but macOS cannot limit it to those. Without it, Apple's pop-ups show as well.") { Button("Open") { keys.ask() } } }
+            Switch(title: "Hide Apple's own pop-ups", note: "Trapdoor handles the volume and brightness keys instead of macOS.", on: $p.s.replaceHUD).onChange(of: p.s.replaceHUD) { _, _ in keys.update() }
+            if p.s.replaceHUD, !keys.allowed { Row(title: "Needs your permission", note: "This needs \(Control.name), which lets an app control your whole Mac and see everything. Trapdoor only asks for the volume and brightness keys, but macOS cannot limit it to those. Without it, Apple's pop-ups show as well.") { Button("Open") { keys.ask() } } }
         }
         Card(title: "Short messages") {
             Switch(title: "AirPods battery when they connect", on: $p.s.peekPods)
@@ -298,7 +298,7 @@ struct ProjectsPane: View {
         Card(title: "Your lists", note: "Add to-dos and lists from the To-dos page in the notch. They are saved on this Mac only.") {
             Row(title: "Open the To-dos page") { Button("Open") { NotchModel.shared.open(.projects) } }
         }
-        Card(title: "Claude Code", note: "For people who use Claude Code. Shows the last recap, the next step and unanswered questions from each project you worked on in the past two weeks. Notchlux only reads those chats, and nothing leaves this Mac.") {
+        Card(title: "Claude Code", note: "For people who use Claude Code. Shows the last recap, the next step and unanswered questions from each project you worked on in the past two weeks. Trapdoor only reads those chats, and nothing leaves this Mac.") {
             Switch(title: "Show my Claude Code projects", on: $p.s.readClaude).onChange(of: p.s.readClaude) { _, _ in x.refresh() }
             if p.s.readClaude {
                 Switch(title: "Show what needs you", on: $p.s.showNeeds)
@@ -319,7 +319,7 @@ struct FocusPane: View {
     @State private var choosing = false
     private var locked: Bool { f.active && p.s.strict }
     var body: some View {
-        Card(title: "Do Not Disturb", note: "macOS only lets Shortcuts change this, so Notchlux uses two small shortcuts.") {
+        Card(title: "Do Not Disturb", note: "macOS only lets Shortcuts change this, so Trapdoor uses two small shortcuts.") {
             Switch(title: "Turn on Do Not Disturb while focusing", on: $p.s.dnd)
             Row(title: f.dndReady ? "Shortcuts are installed" : "Shortcuts are not installed yet", note: f.dndReady ? nil : "Click Add Shortcut in both windows that open, then Check.") { HStack { if !f.dndReady { Button("Install") { Focus.install() } }; Button("Check") { f.checkShortcuts() } } }
         }
@@ -352,7 +352,7 @@ struct StashPane: View {
         Card(title: "Clipboard history") {
             Switch(title: "Remember what I copy", on: $p.s.clipOn)
             Switch(title: "Skip passwords", note: "Ignores copies that password managers mark as secret.", on: $p.s.clipSkipSecret)
-            Switch(title: "Keep after a restart", note: "Saves history to a file only your account can read. Off: it is forgotten when Notchlux quits.", on: $p.s.clipKeep).onChange(of: p.s.clipKeep) { _, _ in Clipboard.shared.save() }
+            Switch(title: "Keep after a restart", note: "Saves history to a file only your account can read. Off: it is forgotten when Trapdoor quits.", on: $p.s.clipKeep).onChange(of: p.s.clipKeep) { _, _ in Clipboard.shared.save() }
             Slide(title: "Keep the last", v: Binding(get: { Double(p.s.clipLimit) }, set: { p.s.clipLimit = Int($0) }), range: 10...300, step: 10) { "\(Int($0))" }
         }
     }
@@ -386,7 +386,7 @@ struct PermissionsPane: View {
     @ObservedObject var m = Music.shared
     @State private var screen = CGPreflightScreenCaptureAccess()
     var body: some View {
-        Card(title: "What Notchlux can use", note: "Each one is optional. macOS asks the first time a feature needs it.") {
+        Card(title: "What Trapdoor can use", note: "Each one is optional. macOS asks the first time a feature needs it.") {
             row("Screen Recording", "For the assistant's screenshots.", screen ? "Allowed" : "Not allowed", "Privacy_ScreenCapture")
             row("Automation", "For Spotify, Apple Music and blocking websites.", m.denied ? "Music is blocked" : "Asked per app", "Privacy_Automation")
             row(Control.name, Control.perApp ? "Per app for window snapping. For the whole Mac to hide Apple's volume and brightness pop-ups." : "For window snapping, and to hide Apple's volume and brightness pop-ups.", Control.allowed(nil) ? "Whole Mac" : AXIsProcessTrusted() ? "Chosen apps" : "Not allowed", "Privacy_Accessibility")

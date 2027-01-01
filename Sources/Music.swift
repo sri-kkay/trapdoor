@@ -6,7 +6,7 @@ struct LyricLine: Equatable { var at: Double, text: String }
 
 /// Runs AppleScript away from the main thread, one at a time. The first call to an app makes macOS ask the person for permission.
 enum Script {
-    private static let queue = DispatchQueue(label: "notchlux.script")
+    private static let queue = DispatchQueue(label: "trapdoor.script")
     static func run(_ source: String) async -> (text: String?, error: Int) {
         await withCheckedContinuation { c in
             queue.async {

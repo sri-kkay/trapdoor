@@ -1,13 +1,13 @@
-<p align="center"><img src="docs/banner.png" alt="Notchlux open under a MacBook's camera, showing to-dos, the song that is playing, weather and a focus timer"></p>
+<p align="center"><img src="docs/banner.png" alt="Trapdoor open under a MacBook's camera, showing to-dos, the song that is playing, weather and a focus timer"></p>
 
 <p align="center">
-  <a href="https://github.com/sri-kkay/notchlux/releases/latest/download/Notchlux.zip"><b>Download Notchlux</b></a> ·
+  <a href="https://github.com/sri-kkay/trapdoor/releases/latest/download/Trapdoor.zip"><b>Download Trapdoor</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#privacy">Privacy</a>
 </p>
 
-**Notchlux turns your MacBook's notch into something useful.** Move your pointer to the camera and it opens: your music, to-dos, weather, a focus timer, a file shelf, your clipboard and more. Move away and it's just a notch again.
+**Trapdoor turns your MacBook's notch into something useful.** Move your pointer to the camera and it drops open: your music, to-dos, weather, a focus timer, a file shelf, your clipboard and more. Move away and it's just a notch again.
 
 Free, open source, no account, no tracking.
 
@@ -65,9 +65,9 @@ Free, open source, no account, no tracking.
 
 **You need** a Mac with Apple silicon (M1 or newer) and macOS 26 or later. It also runs on Macs without a notch, where it draws one at the top of the screen.
 
-1. Download [Notchlux.zip](https://github.com/sri-kkay/notchlux/releases/latest/download/Notchlux.zip), open it, and drag **Notchlux** into your **Applications** folder.
-2. Open Notchlux. macOS will say it can't check the app. Click **Done**.
-3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Notchlux.
+1. Download [Trapdoor.zip](https://github.com/sri-kkay/trapdoor/releases/latest/download/Trapdoor.zip), open it, and drag **Trapdoor** into your **Applications** folder.
+2. Open Trapdoor. macOS will say it can't check the app. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Trapdoor.
 
 Then move your pointer to the notch.
 
@@ -75,11 +75,11 @@ Then move your pointer to the notch.
 
 **Set your city** in Settings → Weather. It starts on New York.
 
-**To remove it,** quit Notchlux from its menu bar icon and drag it to the Trash. To remove your data as well, delete `io.github.sri-kkay.notchlux` from `~/Library/Application Support`, `io.github.sri-kkay.notchlux.plist` from `~/Library/Preferences`, and, if you saved an API key, remove it in Settings → Assistant first.
+**To remove it,** quit Trapdoor from its menu bar icon and drag it to the Trash. To remove your data as well, delete `io.github.sri-kkay.trapdoor` from `~/Library/Application Support`, `io.github.sri-kkay.trapdoor.plist` from `~/Library/Preferences`, and, if you saved an API key, remove it in Settings → Assistant first.
 
 ## Permissions
 
-Everything is optional. Notchlux works without any of these, and macOS asks the first time a feature needs one.
+Everything is optional. Trapdoor works without any of these, and macOS asks the first time a feature needs one.
 
 | Permission | What it's for |
 |---|---|
@@ -95,7 +95,7 @@ After an update, macOS may ask for these again. That's another effect of the app
 
 ## Privacy
 
-Notchlux has no server, no account and no analytics. Your to-dos, notes, shelf and clipboard history stay on your Mac. It goes online only for these:
+Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf and clipboard history stay on your Mac. It goes online only for these:
 
 | Service | When | What is sent |
 |---|---|---|
@@ -114,21 +114,21 @@ Notchlux has no server, no account and no analytics. Your to-dos, notes, shelf a
 - Website blocking works in Safari, Chrome, Brave, Edge, Arc, Vivaldi and Opera. Firefox doesn't allow it.
 - Music playing in a browser doesn't show, only the Spotify and Apple Music apps.
 - The lock screen widgets use a part of macOS that Apple doesn't document, so a macOS update could break them.
-- Made and tested on one Mac: an M4 running macOS 27.3. If something looks wrong on yours, please [open an issue](https://github.com/sri-kkay/notchlux/issues).
+- Made and tested on one Mac: an M4 running macOS 27.3. If something looks wrong on yours, please [open an issue](https://github.com/sri-kkay/trapdoor/issues).
 
 ## Build it yourself
 
 You need Xcode 26 or later. There are no other dependencies.
 
 ```bash
-git clone https://github.com/sri-kkay/notchlux.git
-cd notchlux
+git clone https://github.com/sri-kkay/trapdoor.git
+cd trapdoor
 ./build.sh --install
 ```
 
 `build.sh` also runs the app's own checks. `./build.sh --fast` makes a quick test build.
 
-You can control Notchlux from Shortcuts or Terminal with links like `notchlux://open/focus`, `notchlux://focus/30` and `notchlux://close`.
+You can control Trapdoor from Shortcuts or Terminal with links like `trapdoor://open/focus`, `trapdoor://focus/30` and `trapdoor://close`.
 
 <details>
 <summary>How the pictures are made</summary>
@@ -137,7 +137,7 @@ Every picture here uses made-up content: the song, the weather and the to-dos do
 
 ```bash
 ./build.sh --fast
-build/Notchlux.app/Contents/MacOS/Notchlux --shots /tmp/shots
+build/Trapdoor.app/Contents/MacOS/Trapdoor --shots /tmp/shots
 swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots docs
 ```
 
@@ -145,7 +145,7 @@ swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots do
 
 ## Thanks
 
-The look and the springy opening were inspired by [Sapphire](https://github.com/cshariq/Sapphire), another notch app. Notchlux is written from scratch and shares no code with it. Weather comes from Open-Meteo and lyrics from LRCLIB.
+The look and the springy opening were inspired by [Sapphire](https://github.com/cshariq/Sapphire), another notch app. Trapdoor is written from scratch and shares no code with it. Weather comes from Open-Meteo and lyrics from LRCLIB.
 
 Not affiliated with Apple, Spotify or Anthropic.
 

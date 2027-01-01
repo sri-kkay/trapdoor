@@ -4,7 +4,7 @@ import AppKit
 /// A focus session: Do Not Disturb on, distracting apps closed, distracting sites sent to a blocked page.
 @MainActor final class Focus: ObservableObject {
     static let shared = Focus()
-    static let onName = "Notchlux Focus On", offName = "Notchlux Focus Off"
+    static let onName = "Trapdoor Focus On", offName = "Trapdoor Focus Off"
     @Published private(set) var end: Date?
     @Published private(set) var total = 0.0
     @Published private(set) var left = 0.0

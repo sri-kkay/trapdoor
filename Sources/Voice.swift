@@ -24,8 +24,8 @@ import Speech
         guard !on, !busy else { return }
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: break
-        case .notDetermined: AVCaptureDevice.requestAccess(for: .audio) { ok in Task { @MainActor in Voice.shared.say(ok ? "Ready. Hold the notch and talk." : "Notchlux cannot use the microphone", ok ? "mic.fill" : "mic.slash.fill") } }; return
-        default: say("Allow the microphone for Notchlux first"); NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!); return
+        case .notDetermined: AVCaptureDevice.requestAccess(for: .audio) { ok in Task { @MainActor in Voice.shared.say(ok ? "Ready. Hold the notch and talk." : "Trapdoor cannot use the microphone", ok ? "mic.fill" : "mic.slash.fill") } }; return
+        default: say("Allow the microphone for Trapdoor first"); NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!); return
         }
         begin(h) { [mic] format, feed in try mic.start(format, feed) { l in Task { @MainActor in Voice.shared.heard(l) } } }
     }

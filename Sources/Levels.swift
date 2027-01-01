@@ -47,7 +47,7 @@ import CoreAudio
         NotchModel.shared.show(Peek(icon: level == 0 ? "speaker.slash.fill" : level < 0.34 ? "speaker.wave.1.fill" : level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill", tint: .white, text: "Volume", trailing: m ? "Muted" : "\(Int((v * 100).rounded()))%", level: level), seconds: 1.5)
     }
 
-    // MARK: Changing it, when Notchlux handles the keys
+    // MARK: Changing it, when Trapdoor handles the keys
     private func settable(_ a: AudioObjectPropertyAddress) -> Bool { var a = a, yes = DarwinBoolean(false); return AudioObjectHasProperty(device, &a) && AudioObjectIsPropertySettable(device, &a, &yes) == noErr && yes.boolValue }
     private func write<T>(_ a: AudioObjectPropertyAddress, _ v: T) -> Bool { var a = a, v = v; return AudioObjectSetPropertyData(device, &a, 0, nil, UInt32(MemoryLayout<T>.size), &v) == noErr }
     var canSet: Bool { Prefs.shared.s.peekVolume && settable(Self.at(Self.virtualVolume, output: true)) }

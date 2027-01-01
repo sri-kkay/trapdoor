@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import ApplicationServices
 
-/// What macOS lets Notchlux control. Since 27.3 the user can allow one app at a time instead of the whole Mac.
+/// What macOS lets Trapdoor control. Since 27.3 the user can allow one app at a time instead of the whole Mac.
 enum Control {
     static var perApp: Bool { if #available(macOS 27.3, *) { true } else { false } }
     /// What System Settings calls this permission.
@@ -122,7 +122,7 @@ enum SnapSpot: String, Codable, CaseIterable, Identifiable {
         let f = Self.flip(target(s))
         if let g = ghost { NSAnimationContext.runAnimationGroup { $0.duration = 0.18; g.animator().setFrame(f, display: true) }; return }
         let g = NSPanel(contentRect: f, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        g.isOpaque = false; g.backgroundColor = .clear; g.hasShadow = false; g.ignoresMouseEvents = true; g.level = .floating; g.isReleasedWhenClosed = false; g.hidesOnDeactivate = false; g.title = "Notchlux Snap"
+        g.isOpaque = false; g.backgroundColor = .clear; g.hasShadow = false; g.ignoresMouseEvents = true; g.level = .floating; g.isReleasedWhenClosed = false; g.hidesOnDeactivate = false; g.title = "Trapdoor Snap"
         g.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         let h = NSHostingView(rootView: Ghost().environmentObject(Prefs.shared)); h.sizingOptions = []; g.contentView = h
         g.alphaValue = 0; g.orderFrontRegardless(); ghost = g
@@ -132,10 +132,10 @@ enum SnapSpot: String, Codable, CaseIterable, Identifiable {
     func put(_ h: Held, _ spot: SnapSpot) {
         let app = NSRunningApplication(processIdentifier: h.pid), name = app?.localizedName ?? "this app", to = target(spot)
         guard Control.allowed(app?.bundleIdentifier) else {
-            // macOS only asks about single apps once Notchlux itself is on that page, so the first time it has to be added by hand.
+            // macOS only asks about single apps once Trapdoor itself is on that page, so the first time it has to be added by hand.
             let listed = AXIsProcessTrusted(); _ = Control.allowed(app?.bundleIdentifier, ask: true)
             if !listed, !sent { sent = true; Control.settings() }
-            model.show(Peek(icon: "hand.raised.fill", tint: Prefs.shared.accent, text: listed ? "Allow moving \(name), then retry" : "Add Notchlux in System Settings first"), seconds: 5); return
+            model.show(Peek(icon: "hand.raised.fill", tint: Prefs.shared.accent, text: listed ? "Allow moving \(name), then retry" : "Add Trapdoor in System Settings first"), seconds: 5); return
         }
         Task.detached {
             try? await Task.sleep(for: .seconds(0.12))   // the app finishes its own drag first
@@ -172,7 +172,7 @@ enum SnapSpot: String, Codable, CaseIterable, Identifiable {
     func pose(_ x: SnapSpot) { over = x }
     #endif
     #if TESTING
-    /// notchlux://demo/snap-<place> moves the front window of the test app. notchlux://demo/snapdrag drags it there.
+    /// trapdoor://demo/snap-<place> moves the front window of the test app. trapdoor://demo/snapdrag drags it there.
     func demo(_ x: String) {
         if x == "snapdrag" {   // the test window moves itself 30 points a moment after this starts
             Task {
@@ -224,8 +224,8 @@ struct SnapPane: View {
             Switch(title: "Snap windows at the notch", on: $p.s.snapOn)
             Slide(title: "Gap around windows", v: $p.s.snapGap, range: 0...30, step: 1) { "\(Int($0)) pt" }
         }
-        Card(title: "Permission", note: Control.perApp ? "Notchlux can only move windows of apps you allow. It does not need control of your whole Mac for this." : "Moving windows needs the Accessibility permission, which lets an app control your whole Mac. Notchlux uses it to move the window you drop on the notch.") {
-            Row(title: Control.perApp ? "Apps Notchlux can move" : "Allow Notchlux", note: Control.perApp ? "Click +, pick Notchlux, then Choose Apps, and add the apps whose windows you want to snap." : "Click +, pick Notchlux, and switch it on.") { Button("Open") { Control.settings() } }
+        Card(title: "Permission", note: Control.perApp ? "Trapdoor can only move windows of apps you allow. It does not need control of your whole Mac for this." : "Moving windows needs the Accessibility permission, which lets an app control your whole Mac. Trapdoor uses it to move the window you drop on the notch.") {
+            Row(title: Control.perApp ? "Apps Trapdoor can move" : "Allow Trapdoor", note: Control.perApp ? "Click +, pick Trapdoor, then Choose Apps, and add the apps whose windows you want to snap." : "Click +, pick Trapdoor, and switch it on.") { Button("Open") { Control.settings() } }
         }
         Card(title: "Places", note: "Switch on the ones you use and drag them into order. Eight or fewer fit best.") { Order(on: $p.s.snapSpots, name: { $0.title }, icon: { _ in "rectangle.split.2x1" }) }
     }

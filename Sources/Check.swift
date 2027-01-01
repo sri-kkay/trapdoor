@@ -1,7 +1,7 @@
 import Foundation
 import AppKit
 
-/// Small checks of the rules that matter most. Run with: Notchlux --check
+/// Small checks of the rules that matter most. Run with: Trapdoor --check
 enum Check {
     static func run() -> Bool {
         var bad = 0

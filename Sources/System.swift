@@ -52,7 +52,7 @@ import EventKit
     func start() {
         guard !on else { return }
         let s = Prefs.shared.s, kind = (s.caffeineDisplay ? kIOPMAssertPreventUserIdleDisplaySleep : kIOPMAssertPreventUserIdleSystemSleep) as CFString
-        on = IOPMAssertionCreateWithName(kind, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Notchlux is keeping this Mac awake" as CFString, &id) == kIOReturnSuccess
+        on = IOPMAssertionCreateWithName(kind, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Trapdoor is keeping this Mac awake" as CFString, &id) == kIOReturnSuccess
         if s.caffeineMinutes > 0 { timer = .scheduledTimer(withTimeInterval: Double(s.caffeineMinutes) * 60, repeats: false) { _ in MainActor.assumeIsolated { Caffeine.shared.stop() } } }
         tap(); if s.peekCaffeine { NotchModel.shared.show(Peek(icon: "cup.and.saucer.fill", tint: Prefs.shared.accent, text: "Staying awake", trailing: "On")) }
     }

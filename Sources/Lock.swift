@@ -23,7 +23,7 @@ import AppKit
         show(); guard panel != nil else { return }
         previewing = true
         if let m = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { _ in MainActor.assumeIsolated { LockScreen.shared.end() } }) { clicks.append(m) }
-        // In Notchlux's own windows the click finishes first, so the Stop button does not start it again.
+        // In Trapdoor's own windows the click finishes first, so the Stop button does not start it again.
         if let m = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseUp], handler: { e in
             MainActor.assumeIsolated { if e.window !== LockScreen.shared.panel { let p = LockScreen.shared.panel; DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { if LockScreen.shared.panel === p { LockScreen.shared.end() } } } }
             return e
@@ -39,7 +39,7 @@ import AppKit
         Music.shared.sync(); Agenda.shared.load()
         let p = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         p.isOpaque = false; p.backgroundColor = .clear; p.hasShadow = false; p.level = .screenSaver; p.hidesOnDeactivate = false; p.isReleasedWhenClosed = false
-        p.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]; p.appearance = NSAppearance(named: .darkAqua); p.title = "Notchlux Lock Screen"
+        p.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]; p.appearance = NSAppearance(named: .darkAqua); p.title = "Trapdoor Lock Screen"
         let h = NSHostingView(rootView: LockView(screen: f.size).environmentObject(Prefs.shared).environmentObject(NotchModel.shared)); h.sizingOptions = []; p.contentView = h
         // Stops above the password area, so the field underneath always stays clickable.
         let top = f.height * s.lockTop, tall = LockView.floor(f.size) - top

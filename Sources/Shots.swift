@@ -2,7 +2,7 @@
 import SwiftUI
 import ScreenCaptureKit
 
-/// Takes the README pictures with made-up content: Notchlux --shots <folder>. Only in test builds (./build.sh --fast).
+/// Takes the README pictures with made-up content: Trapdoor --shots <folder>. Only in test builds (./build.sh --fast).
 /// It starts none of the parts that watch your Mac, so nothing of yours can end up in a picture.
 @MainActor enum Shots {
     private(set) static var on = false   // keeps your real song and chats out of the pictures
@@ -13,7 +13,7 @@ import ScreenCaptureKit
     }
     private static func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
     private static func window(_ title: String) -> Int { NSApp.windows.first { $0.title == title }?.windowNumber ?? 0 }
-    private static func snap(_ name: String, _ dir: String, _ title: String = "Notchlux Notch") {
+    private static func snap(_ name: String, _ dir: String, _ title: String = "Trapdoor Notch") {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture"); p.arguments = ["-x", "-o", "-l\(window(title))", "\(dir)/\(name).png"]; try? p.run(); p.waitUntilExit(); print(name)
     }
     private static func all(_ dir: String) async {
@@ -38,7 +38,7 @@ import ScreenCaptureKit
         m.show(Peek(icon: "sun.max.fill", tint: .white, text: "Brightness", trailing: "70%", level: 0.7), seconds: 3); await wait(0.9); snap("brightness", dir); await wait(3)
         Snap.shared.pose(.left); m.take(.snap); await wait(1); snap("snap", dir); m.release(.snap); await wait(0.8)
         Voice.shared.pose(true); m.take(.voice); await wait(1); snap("voice", dir); m.release(.voice); Voice.shared.pose(false)
-        for x in [Pane.general, .appearance, .widgets, .lock] { SettingsWindow.show(x); await wait(1.4); snap("settings-\(x)", dir, "Notchlux Settings") }
+        for x in [Pane.general, .appearance, .widgets, .lock] { SettingsWindow.show(x); await wait(1.4); snap("settings-\(x)", dir, "Trapdoor Settings") }
     }
 
     /// A made-up record sleeve: a low sun over water.
@@ -65,7 +65,7 @@ import ScreenCaptureKit
         }
     }
     private static func film(_ dir: String) async {
-        let m = NotchModel.shared, id = window("Notchlux Notch")
+        let m = NotchModel.shared, id = window("Trapdoor Notch")
         guard let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true), let w = c.windows.first(where: { Int($0.windowID) == id }) else { print("no window"); return }
         let g = SCStreamConfiguration(), out = Film(dir)
         g.width = Int(w.frame.width); g.height = Int(w.frame.height); g.pixelFormat = kCVPixelFormatType_32BGRA; g.backgroundColor = .clear; g.shouldBeOpaque = false; g.showsCursor = false; g.minimumFrameInterval = CMTime(value: 1, timescale: 30); g.queueDepth = 8

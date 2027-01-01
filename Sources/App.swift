@@ -3,7 +3,7 @@ import Combine
 
 enum App {
     static var folder: URL {
-        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("io.github.sri-kkay.notchlux")
+        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("io.github.sri-kkay.trapdoor")
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]); return u
     }
 }
@@ -21,9 +21,9 @@ enum App {
     }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { SettingsWindow.show(); return false }
     func applicationWillTerminate(_ n: Notification) { Caffeine.shared.stop() }
-    /// notchlux://open/<page>, notchlux://close, notchlux://settings/<pane>, notchlux://focus/<minutes>, notchlux://lockpreview. Useful from Shortcuts.
+    /// trapdoor://open/<page>, trapdoor://close, trapdoor://settings/<pane>, trapdoor://focus/<minutes>, trapdoor://lockpreview. Useful from Shortcuts.
     func application(_ a: NSApplication, open urls: [URL]) {
-        for u in urls where u.scheme == "notchlux" {
+        for u in urls where u.scheme == "trapdoor" {
             let x = u.lastPathComponent
             switch u.host() {
             case "open": if let p = Page(rawValue: x) { NotchModel.shared.pinned = true; NotchModel.shared.open(p) }
@@ -41,15 +41,15 @@ enum App {
     private func icon(_ on: Bool) {
         guard on else { item.map(NSStatusBar.system.removeStatusItem); item = nil; return }
         guard item == nil else { return }
-        let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength); i.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Notchlux")
-        let m = NSMenu(); m.addItem(withTitle: "Settings", action: #selector(settings), keyEquivalent: ",").target = self; m.addItem(.separator()); m.addItem(withTitle: "Quit Notchlux", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let i = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength); i.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "Trapdoor")
+        let m = NSMenu(); m.addItem(withTitle: "Settings", action: #selector(settings), keyEquivalent: ",").target = self; m.addItem(.separator()); m.addItem(withTitle: "Quit Trapdoor", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         i.menu = m; item = i
     }
     @objc private func settings() { SettingsWindow.show() }
     private func menu() -> NSMenu {   // without an Edit menu, copy and paste do not work in text fields
         let bar = NSMenu()
         func add(_ t: String, _ items: [(String, Selector, String)]) { let i = NSMenuItem(), m = NSMenu(title: t); for x in items { m.addItem(withTitle: x.0, action: x.1, keyEquivalent: x.2) }; i.submenu = m; bar.addItem(i) }
-        add("Notchlux", [("Settings", #selector(settings), ","), ("Hide Notchlux", #selector(NSApplication.hide(_:)), "h"), ("Quit Notchlux", #selector(NSApplication.terminate(_:)), "q")])
+        add("Trapdoor", [("Settings", #selector(settings), ","), ("Hide Trapdoor", #selector(NSApplication.hide(_:)), "h"), ("Quit Trapdoor", #selector(NSApplication.terminate(_:)), "q")])
         bar.items[0].submenu?.items[0].target = self
         add("Edit", [("Undo", Selector(("undo:")), "z"), ("Redo", Selector(("redo:")), "Z"), ("Cut", #selector(NSText.cut(_:)), "x"), ("Copy", #selector(NSText.copy(_:)), "c"), ("Paste", #selector(NSText.paste(_:)), "v"), ("Select All", #selector(NSText.selectAll(_:)), "a")])
         add("Window", [("Close", #selector(NSWindow.performClose(_:)), "w"), ("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m")])

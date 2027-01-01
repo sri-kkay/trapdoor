@@ -43,7 +43,7 @@ import ApplicationServices
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
         tap = nil; source = nil
     }
-    /// True when Notchlux made the change, so macOS should not see the key. Anything it cannot change is left to macOS.
+    /// True when Trapdoor made the change, so macOS should not see the key. Anything it cannot change is left to macOS.
     private func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput { if let tap { CGEvent.tapEnable(tap: tap, enable: true) }; return false }
         guard let e = NSEvent(cgEvent: event), let (key, down) = Self.decode(subtype: Int(e.subtype.rawValue), data: e.data1) else { return false }

@@ -107,7 +107,7 @@ final class NotchPanel: NSPanel {
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         panel.hidesOnDeactivate = false; panel.ignoresMouseEvents = true; panel.appearance = NSAppearance(named: .darkAqua)
-        panel.title = "Notchlux Notch"
+        panel.title = "Trapdoor Notch"
         let host = NSHostingView(rootView: NotchView())
         host.sizingOptions = []   // the window never resizes; only the shape inside it does
         panel.contentView = host

@@ -4,7 +4,7 @@ import Security
 
 /// The API key lives in the macOS Keychain, never in a file or in settings.
 enum Key {
-    private static let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "io.github.sri-kkay.notchlux", kSecAttrAccount as String: "anthropic"]
+    private static let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "io.github.sri-kkay.trapdoor", kSecAttrAccount as String: "anthropic"]
     static func get() -> String? {
         var r: CFTypeRef?
         guard SecItemCopyMatching(q.merging([kSecReturnData as String: true]) { $1 } as CFDictionary, &r) == errSecSuccess, let d = r as? Data else { return nil }
@@ -41,7 +41,7 @@ struct Turn: Identifiable, Equatable { let id = UUID(); var mine: Bool, text: St
 
     /// The whole display, without this app's own window. It stays on this Mac until a question is sent.
     func capture() {
-        guard CGPreflightScreenCaptureAccess() else { CGRequestScreenCaptureAccess(); problem = "Allow Notchlux under Screen Recording in System Settings, then reopen Notchlux. You can still ask without a screenshot."; return }
+        guard CGPreflightScreenCaptureAccess() else { CGRequestScreenCaptureAccess(); problem = "Allow Trapdoor under Screen Recording in System Settings, then reopen Trapdoor. You can still ask without a screenshot."; return }
         Task {
             do {
                 let c = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)

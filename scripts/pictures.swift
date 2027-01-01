@@ -1,4 +1,4 @@
-// Puts the raw pictures from `Notchlux --shots` onto a wallpaper: pictures <raw folder> <docs folder> [<film folder> <frames folder>]
+// Puts the raw pictures from `Trapdoor --shots` onto a wallpaper: pictures <raw folder> <docs folder> [<film folder> <frames folder>]
 import AppKit
 let a = CommandLine.arguments, raw = a[1], docs = a[2]
 func rgb(_ r: Double, _ g: Double, _ b: Double, _ o: Double = 1) -> NSColor { NSColor(srgbRed: r, green: g, blue: b, alpha: o) }
@@ -38,7 +38,7 @@ for (n, h) in [("todos", 940), ("assistant", 940), ("focus", 760), ("focus-pick"
 for (n, w, h, title) in [("banner", 2560, 1120, 128.0), ("social-preview", 1280, 640, 84.0)] {
     save(canvas(w, h, round: n == "banner" ? 48 : 0) { x, y in
         wallpaper(x, y); hang(load("\(raw)/home.png"), x, y, scale: n == "banner" ? 1.08 : 0.58)
-        words("Notchlux", title, .bold, .white, x, y * 0.2); words("Your MacBook's notch, put to good use", title * 0.34, .medium, rgb(1, 1, 1, 0.88), x, y * 0.12)
+        words("Trapdoor", title, .bold, .white, x, y * 0.2); words("Your MacBook's notch, put to good use", title * 0.34, .medium, rgb(1, 1, 1, 0.88), x, y * 0.12)
     }, "\(docs)/\(n).png")
 }
 save(canvas(2200, 1160, round: 40) { x, y in   // four colour themes

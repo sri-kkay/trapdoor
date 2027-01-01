@@ -162,7 +162,7 @@ struct AlbumWidget: View {
                             .id(l).transition(.melt(5)).animation(.easeInOut(duration: 0.3), value: l)
                     }.frame(height: 27, alignment: .top)
                 }
-            } else { Text(music.denied ? "Allow Notchlux to control your music app in Privacy, Automation" : "Play something in Spotify or Apple Music").font(.system(size: 11)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+            } else { Text(music.denied ? "Allow Trapdoor to control your music app in Privacy, Automation" : "Play something in Spotify or Apple Music").font(.system(size: 11)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
         }
     }
 }

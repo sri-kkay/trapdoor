@@ -10,6 +10,6 @@ about: Tell me what happened
 
 **Your Mac:** model and macOS version (Apple menu, About This Mac)
 
-**Notchlux version:**
+**Trapdoor version:**
 
 Please check your screenshots for anything private before you post them.

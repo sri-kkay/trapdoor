@@ -1,0 +1,153 @@
+<p align="center"><img src="docs/banner.png" alt="Notchlux open under a MacBook's camera, showing to-dos, the song that is playing, weather and a focus timer"></p>
+
+<p align="center">
+  <a href="https://github.com/sri-kkay/notchlux/releases/latest/download/Notchlux.zip"><b>Download Notchlux</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#what-it-does">Features</a> ·
+  <a href="#privacy">Privacy</a>
+</p>
+
+**Notchlux turns your MacBook's notch into something useful.** Move your pointer to the camera and it opens: your music, to-dos, weather, a focus timer, a file shelf, your clipboard and more. Move away and it's just a notch again.
+
+Free, open source, no account, no tracking.
+
+<p align="center"><img src="docs/demo.gif" alt="The notch opening, switching between pages, then showing the volume" width="720"></p>
+
+## What it does
+
+**At rest**
+- **Music.** The album cover and moving bars sit beside the camera while Spotify or Apple Music plays. Swipe the notch to change songs.
+- **Volume and brightness.** Shown in the notch. It can replace Apple's own pop-ups.
+- **Short messages.** AirPods battery, charging, low battery, and a countdown to your next video call with a Join button.
+
+**Opened**
+- **Home.** Choose from 10 widgets and drag them into the order you like.
+- **To-dos.** Make lists, add to them, tick things off. If you use Claude Code, it can also show the next step from each project (off until you turn it on).
+- **Focus.** Pick a time, and distracting apps and websites are blocked until it's up. It can turn on Do Not Disturb too.
+- **File shelf.** Drag files to the notch to keep them handy, then drag them out or AirDrop them.
+- **Clipboard.** Search and reuse what you copied. Copies that password managers mark as secret are skipped.
+- **Notes.** One quick note that saves itself. Hold the notch and talk to add to it by voice.
+- **Assistant.** Ask Claude about what's on your screen, with your own API key.
+
+**Everywhere else**
+- **Window snapping.** Drag a window to the notch and drop it on a half, a third or a corner.
+- **Lock screen.** A big album cover with lyrics, plus small bars for weather, battery, calendar and more.
+- **Caffeinate.** One click keeps your Mac awake.
+- **Your colors.** 8 themes, including one that follows the album cover.
+
+| To-dos | Assistant |
+|---|---|
+| ![To-do lists in the notch](docs/todos.png) | ![Asking Claude about an error](docs/assistant.png) |
+
+| Focus | Clipboard |
+|---|---|
+| ![A focus session counting down](docs/focus.png) | ![Recent copies](docs/clipboard.png) |
+
+| Window snapping | Voice notes |
+|---|---|
+| ![Places to drop a window](docs/snap.png) | ![Speech turning into a note](docs/voice.png) |
+
+| Volume | Brightness |
+|---|---|
+| ![Volume as a row of sound bars](docs/volume.png) | ![Brightness as a glowing strip](docs/brightness.png) |
+
+<details>
+<summary><b>More pictures: lock screen, themes, settings</b></summary>
+
+![Lock screen settings with a live preview](docs/lock-screen.png)
+![The Berry and Lagoon themes](docs/themes.png)
+![Choosing and ordering widgets](docs/settings.png)
+
+</details>
+
+## Install
+
+**You need** a Mac with Apple silicon (M1 or newer) and macOS 26 or later. It also runs on Macs without a notch, where it draws one at the top of the screen.
+
+1. Download [Notchlux.zip](https://github.com/sri-kkay/notchlux/releases/latest/download/Notchlux.zip), open it, and drag **Notchlux** into your **Applications** folder.
+2. Open Notchlux. macOS will say it can't check the app. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Notchlux.
+
+Then move your pointer to the notch.
+
+> **Why the warning?** Apple only skips it for developers who pay $99 a year, and this is a free project. All the code is here, so you can read it or [build it yourself](#build-it-yourself) instead.
+
+**Set your city** in Settings → Weather. It starts on New York.
+
+**To remove it,** quit Notchlux from its menu bar icon and drag it to the Trash. To remove your data as well, delete `io.github.sri-kkay.notchlux` from `~/Library/Application Support`, `io.github.sri-kkay.notchlux.plist` from `~/Library/Preferences`, and, if you saved an API key, remove it in Settings → Assistant first.
+
+## Permissions
+
+Everything is optional. Notchlux works without any of these, and macOS asks the first time a feature needs one.
+
+| Permission | What it's for |
+|---|---|
+| Automation | Seeing and controlling Spotify or Apple Music, and blocking websites during focus |
+| Calendar | The calendar widget and meeting countdowns |
+| Microphone | Voice notes, only while you're recording one |
+| Screen Recording | The assistant's screenshots |
+| Accessibility (called App Protection Override since macOS 27.3) | Snapping windows, and hiding Apple's volume and brightness pop-ups |
+
+That last one is powerful: it lets an app control your Mac. Skip it if you don't need those two features.
+
+After an update, macOS may ask for these again. That's another effect of the app not being registered with Apple.
+
+## Privacy
+
+Notchlux has no server, no account and no analytics. Your to-dos, notes, shelf and clipboard history stay on your Mac. It goes online only for these:
+
+| Service | When | What is sent |
+|---|---|---|
+| [open-meteo.com](https://open-meteo.com) | Every 15 minutes, for weather | The coordinates of the city you chose. If you search for a city, what you typed |
+| [lrclib.net](https://lrclib.net) | When a song starts, for lyrics (you can turn this off) | The song's title, artist, album and length |
+| Spotify's image server | When a Spotify song starts | A request for the album cover |
+| [Anthropic](https://www.anthropic.com) | Only when you ask the assistant something, or save a key | Your question, the conversation so far, and the screenshot if one is attached |
+
+- Your API key is kept in the macOS Keychain.
+- When you open the Assistant page, it takes a screenshot if you've added a key and allowed Screen Recording. You see it first, you can remove it, and it's only sent with your question. Turn this off in Settings → Assistant.
+- Clipboard history is forgotten when you quit, unless you choose to keep it.
+- Voice notes are turned into text on your Mac. No audio is saved.
+
+## Good to know
+
+- Website blocking works in Safari, Chrome, Brave, Edge, Arc, Vivaldi and Opera. Firefox doesn't allow it.
+- Music playing in a browser doesn't show, only the Spotify and Apple Music apps.
+- The lock screen widgets use a part of macOS that Apple doesn't document, so a macOS update could break them.
+- Made and tested on one Mac: an M4 running macOS 27.3. If something looks wrong on yours, please [open an issue](https://github.com/sri-kkay/notchlux/issues).
+
+## Build it yourself
+
+You need Xcode 26 or later. There are no other dependencies.
+
+```bash
+git clone https://github.com/sri-kkay/notchlux.git
+cd notchlux
+./build.sh --install
+```
+
+`build.sh` also runs the app's own checks. `./build.sh --fast` makes a quick test build.
+
+You can control Notchlux from Shortcuts or Terminal with links like `notchlux://open/focus`, `notchlux://focus/30` and `notchlux://close`.
+
+<details>
+<summary>How the pictures are made</summary>
+
+Every picture here uses made-up content: the song, the weather and the to-dos don't exist.
+
+```bash
+./build.sh --fast
+build/Notchlux.app/Contents/MacOS/Notchlux --shots /tmp/shots
+swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots docs
+```
+
+</details>
+
+## Thanks
+
+The look and the springy opening were inspired by [Sapphire](https://github.com/cshariq/Sapphire), another notch app. Notchlux is written from scratch and shares no code with it. Weather comes from Open-Meteo and lyrics from LRCLIB.
+
+Not affiliated with Apple, Spotify or Anthropic.
+
+## License
+
+[MIT](LICENSE)

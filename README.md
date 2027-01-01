@@ -57,6 +57,7 @@ Free, open source, no account, no tracking.
 ![Lock screen settings with a live preview](docs/lock-screen.png)
 ![The Berry and Lagoon themes](docs/themes.png)
 ![Choosing and ordering widgets](docs/settings.png)
+![Picking a focus time](docs/focus-pick.png)
 
 </details>
 

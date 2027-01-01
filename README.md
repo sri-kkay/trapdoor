@@ -22,7 +22,7 @@ Free, open source, no account, no tracking.
 
 **Opened**
 - **Home.** Choose from 10 widgets and drag them into the order you like.
-- **To-dos.** Make lists, add to them, tick things off. If you use Claude Code, it can also show the next step from each project (off until you turn it on).
+- **To-dos.** Make lists, add to them, tick things off. It can also show [tasks from your Obsidian notes](#obsidian) and the next step from each Claude Code project. Both are off until you turn them on.
 - **Focus.** Pick a time, and distracting apps and websites are blocked until it's up. It can turn on Do Not Disturb too.
 - **File shelf.** Drag files to the notch to keep them handy, then drag them out or AirDrop them.
 - **Clipboard.** Search and reuse what you copied. Copies that password managers mark as secret are skipped.
@@ -31,7 +31,7 @@ Free, open source, no account, no tracking.
 
 **Everywhere else**
 - **Window snapping.** Drag a window to the notch and drop it on a half, a third or a corner.
-- **Lock screen.** A big album cover with lyrics, plus small bars for weather, battery, calendar and more.
+- **Lock screen.** A big album cover with lyrics, plus small bars for weather, battery, calendar and more. The notch itself can keep working there too (Settings → Lock Screen).
 - **Caffeinate.** One click keeps your Mac awake.
 - **Your colors.** 8 themes, including one that follows the album cover.
 
@@ -77,6 +77,17 @@ Then move your pointer to the notch.
 
 **To remove it,** quit Trapdoor from its menu bar icon and drag it to the Trash. To remove your data as well, delete `io.github.sri-kkay.trapdoor` from `~/Library/Application Support`, `io.github.sri-kkay.trapdoor.plist` from `~/Library/Preferences`, and, if you saved an API key, remove it in Settings → Assistant first.
 
+## Obsidian
+
+Trapdoor can show the open tasks in your [Obsidian](https://obsidian.md) notes, the lines that start with `- [ ]`.
+
+1. Open Settings → To-dos and click **Connect** next to your vault.
+2. Choose whether each list is a **note** or an **area**.
+
+- Ticking a task in the notch ticks it in the note. Adding one puts it on the note's last line. Nothing else in your notes is changed.
+- Due dates from the Tasks and Dataview plugins show up, and anything due today or overdue moves to the top of Home. Repeating tasks open in Obsidian, because only Obsidian can create the next one.
+- **Area** groups your notes the same way as [Neuralux](https://github.com/sri-kkay/neuralux), which shows your vault as a glowing 3D brain. The two work well together, and each works without the other.
+
 ## Permissions
 
 Everything is optional. Trapdoor works without any of these, and macOS asks the first time a feature needs one.
@@ -87,6 +98,7 @@ Everything is optional. Trapdoor works without any of these, and macOS asks the 
 | Calendar | The calendar widget and meeting countdowns |
 | Microphone | Voice notes, only while you're recording one |
 | Screen Recording | The assistant's screenshots |
+| Files and Folders | Your Obsidian vault, if you connect one, and previews of files on the shelf |
 | Accessibility (called App Protection Override since macOS 27.3) | Snapping windows, and hiding Apple's volume and brightness pop-ups |
 
 That last one is powerful: it lets an app control your Mac. Skip it if you don't need those two features.
@@ -95,7 +107,7 @@ After an update, macOS may ask for these again. That's another effect of the app
 
 ## Privacy
 
-Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf and clipboard history stay on your Mac. It goes online only for these:
+Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf, clipboard history and Obsidian tasks stay on your Mac. It goes online only for these:
 
 | Service | When | What is sent |
 |---|---|---|
@@ -107,6 +119,7 @@ Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf a
 - Your API key is kept in the macOS Keychain.
 - When you open the Assistant page, it takes a screenshot if you've added a key and allowed Screen Recording. You see it first, you can remove it, and it's only sent with your question. Turn this off in Settings → Assistant.
 - Clipboard history is forgotten when you quit, unless you choose to keep it.
+- The notch stays off the lock screen until you turn it on. Even then it hides to-dos, calendar and notes unless you allow them, and never shows copied text.
 - Voice notes are turned into text on your Mac. No audio is saved.
 
 ## Good to know
@@ -147,7 +160,7 @@ swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots do
 
 Weather comes from Open-Meteo and lyrics from LRCLIB.
 
-Not affiliated with Apple, Spotify or Anthropic.
+Not affiliated with Apple, Spotify, Anthropic or Obsidian.
 
 ## License
 

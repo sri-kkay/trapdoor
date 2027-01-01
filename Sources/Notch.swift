@@ -17,6 +17,15 @@ enum Special { case snap, voice }
     @Published private(set) var peek: Peek?
     @Published private(set) var special: Special?
     @Published var pinned = false
+    @Published var locked = false   // the notch is on the lock screen, where anyone can reach it
+    /// Nothing private shows on the lock screen unless you allow it. Copied text never does, because it can hold passwords.
+    nonisolated static func widgets(_ s: Settings, locked: Bool) -> [WidgetKind] {
+        guard locked else { return s.widgets }
+        let hidden: Set<WidgetKind> = s.lockNotchAll ? [.clipboard] : [.clipboard, .projects, .calendar, .notes], left = s.widgets.filter { !hidden.contains($0) }
+        return left.isEmpty ? [.player] : left
+    }
+    var widgets: [WidgetKind] { Self.widgets(Prefs.shared.s, locked: locked) }
+    var meetings: Bool { !locked || Prefs.shared.s.lockNotchAll }
     @Published var dragging = false
     @Published var hole = CGSize(width: 179, height: 32)   // the camera housing
     @Published var maxWidth: CGFloat = 1400
@@ -24,7 +33,7 @@ enum Special { case snap, voice }
 
     var closedKind: (music: Bool, focus: Bool, meeting: Bool) {
         let s = Prefs.shared.s, m = Music.shared
-        return (s.liveMusic && m.track != nil && (m.playing || s.keepPaused), s.liveFocus && Focus.shared.active, Agenda.shared.soon != nil)
+        return (s.liveMusic && m.track != nil && (m.playing || s.keepPaused), s.liveFocus && Focus.shared.active, meetings && Agenda.shared.soon != nil)
     }
     var size: CGSize {
         let s = Prefs.shared.s
@@ -38,7 +47,7 @@ enum Special { case snap, voice }
         }
         let want: CGSize = switch page {
         case .home:
-            CGSize(width: max(600, s.widgets.reduce(0) { $0 + $1.width(s) } + CGFloat(max(0, s.widgets.count - 1)) * 26 + 56), height: (s.homeSize == .tall ? max(248, s.coverSize + 120) : 152) + (Agenda.shared.soon == nil ? 0 : 44))
+            CGSize(width: max(600, widgets.reduce(0) { $0 + $1.width(s) } + CGFloat(max(0, widgets.count - 1)) * 26 + 56), height: (s.homeSize == .tall ? max(248, s.coverSize + 120) : 152) + (Agenda.shared.soon == nil || !meetings ? 0 : 44))
         case .projects: CGSize(width: 680, height: 410)
         case .focus: CGSize(width: 560, height: 262)
         case .shelf: CGSize(width: 690, height: 190)
@@ -53,7 +62,7 @@ enum Special { case snap, voice }
     func release(_ x: Special) { guard special == x else { return }; withAnimation(Prefs.shared.close) { special = nil } }
     func open(_ p: Page? = nil) {
         guard special == nil else { return }
-        let target = p ?? (Prefs.shared.s.rememberPage ? page : .home)
+        let target = locked ? .home : p ?? (Prefs.shared.s.rememberPage ? page : .home)
         if isOpen { if target != page { go(target) }; return }
         peekTask?.cancel(); tap(.levelChange)
         page = target
@@ -66,7 +75,7 @@ enum Special { case snap, voice }
         NotchController.shared.resignKey()
     }
     func go(_ p: Page) {
-        guard p != page || !isOpen else { return }
+        guard !locked, p != page || !isOpen else { return }
         let all = Page.allCases
         forward = all.firstIndex(of: p)! > all.firstIndex(of: page)!
         tap(); NotchController.shared.hold()
@@ -79,7 +88,7 @@ enum Special { case snap, voice }
     }
     /// A short message under the resting notch.
     func show(_ p: Peek, seconds: Double? = nil) {
-        guard !isOpen, special == nil else { return }
+        guard !isOpen, special == nil, meetings || p.icon != "video.fill" else { return }
         peekTask?.cancel()
         withAnimation(Prefs.shared.peek) { peek = p }
         peekTask = Task { try? await Task.sleep(for: .seconds(seconds ?? Prefs.shared.s.peekSeconds)); if !Task.isCancelled { withAnimation(Prefs.shared.peek) { self.peek = nil } } }
@@ -101,17 +110,33 @@ final class NotchPanel: NSPanel {
     private(set) var screen: NSScreen = .main ?? NSScreen.screens[0]
     private let depth: CGFloat = 560
 
-    func start() {
+    /// The lock screen's layer is separate from the desktop, so locking and unlocking each give the notch a new window.
+    func lock(_ on: Bool) {
+        guard on != model.locked else { return }
+        if model.special == .voice { Voice.shared.stop() }
+        press?.cancel(); watch?.invalidate(); watch = nil; hoverSince = nil; leftSince = nil; model.dragging = false
+        model.pinned = false; model.close(); model.locked = on
+        let old = panel
+        make(); if on { panel.level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1); LockScreen.shared.raise(panel) }
+        old?.orderOut(nil); old?.close()
+        moved()
+    }
+
+    private func make() {
         panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = false; panel.isMovable = false
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
-        panel.hidesOnDeactivate = false; panel.ignoresMouseEvents = true; panel.appearance = NSAppearance(named: .darkAqua)
+        panel.isReleasedWhenClosed = false; panel.hidesOnDeactivate = false; panel.ignoresMouseEvents = true; panel.appearance = NSAppearance(named: .darkAqua)
         panel.title = "Trapdoor Notch"
         let host = NSHostingView(rootView: NotchView())
         host.sizingOptions = []   // the window never resizes; only the shape inside it does
         panel.contentView = host
         place(); panel.orderFrontRegardless()
+    }
+
+    func start() {
+        make()
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { NotchController.shared.place() } }
 
         func on(_ mask: NSEvent.EventTypeMask, _ f: @escaping @MainActor (NSEvent) -> Void) {
@@ -152,7 +177,7 @@ final class NotchPanel: NSPanel {
     /// Holding the middle of the notch, where there are no buttons, starts a voice note.
     private func pressed() {
         let p = NSEvent.mouseLocation, f = screen.frame
-        guard Prefs.shared.s.voiceOn, f.maxY - p.y <= 33, abs(p.x - f.midX) <= model.hole.width / 2 else { return }
+        guard !model.locked, Prefs.shared.s.voiceOn, f.maxY - p.y <= 33, abs(p.x - f.midX) <= model.hole.width / 2 else { return }
         press?.cancel()
         press = Task { try? await Task.sleep(for: .seconds(0.4)); if !Task.isCancelled, NSEvent.pressedMouseButtons & 1 == 1 { Voice.shared.start(held: true) } }
     }
@@ -182,10 +207,10 @@ final class NotchPanel: NSPanel {
                 if now.timeIntervalSince(leftSince!) >= Prefs.shared.s.closeDelay { model.close(); leftSince = nil }
             }
         }
-        // The pointer can stop moving, so keep looking while it matters.
-        if into || model.isOpen {
+        // The pointer can stop moving, so keep looking while it matters. macOS does not report it at all on the lock screen.
+        if into || model.isOpen || model.locked {
             if watch == nil {
-                watch = Timer(timeInterval: 0.05, repeats: true) { _ in MainActor.assumeIsolated { NotchController.shared.moved() } }
+                watch = Timer(timeInterval: model.locked ? 0.1 : 0.05, repeats: true) { _ in MainActor.assumeIsolated { NotchController.shared.moved() } }
                 RunLoop.main.add(watch!, forMode: .common)
             }
         } else { watch?.invalidate(); watch = nil }
@@ -194,7 +219,7 @@ final class NotchPanel: NSPanel {
     private var holds: Bool { (model.page == .assistant || model.page == .notes || model.page == .projects) && panel.isKeyWindow }
 
     private func dragged() {
-        guard Prefs.shared.s.shelfOnDrag else { return }
+        guard !model.locked, Prefs.shared.s.shelfOnDrag else { return }
         let pb = NSPasteboard(name: .drag)
         guard pb.changeCount != dragCount, pb.types?.contains(.fileURL) == true else { return }
         if inside(model.isOpen ? 10 : 70) { model.dragging = true; panel.ignoresMouseEvents = false; if model.isOpen { model.go(.shelf) } else { model.open(.shelf) } }

@@ -45,11 +45,11 @@ enum Check {
         ok("to-dos: blanks are ignored, names are reused, links are found", l2.items.count == 1 && l2.make("trip") == trip && l2.items[0].link?.absoluteString == "https://example.com/a")
         l2.drop(Lists.first); l2.drop(trip ?? "")
         ok("to-dos: the first list stays, a deleted list takes its items", l2.lists.map(\.id) == [Lists.first] && l2.items.isEmpty)
-        let said = #"{"type":"user","message":{"content":"hi"}}"# + "\n" + #"{"type":"assistant","message":{"content":[{"type":"text","text":"Done. It works.\n\n**Next:** open [the page](https://example.com/p)."}]}}"#
-        let heard = ClaudeChats.read(Data(said.utf8))
-        ok("Claude Code: the next step and its link are read", heard.next == "Open the page." && heard.url?.absoluteString == "https://example.com/p" && heard.recap.hasPrefix("Done."))
-        ok("Claude Code: a reply clears the old step", ClaudeChats.read(Data((said + "\n" + #"{"type":"user","message":{"content":"ok"}}"#).utf8)) == ClaudeChats.Said())
-        ok("Claude Code is not read unless turned on", !Settings().readClaude)
+        sources(ok)
+        var shut = Settings(); shut.widgets = [.projects, .album, .clipboard, .calendar, .notes, .weather]
+        ok("lock screen notch hides private widgets", NotchModel.widgets(shut, locked: true) == [.album, .weather] && NotchModel.widgets(shut, locked: false) == shut.widgets)
+        shut.lockNotchAll = true
+        ok("copied text never shows on the lock screen", !NotchModel.widgets(shut, locked: true).contains(.clipboard) && NotchModel.widgets(shut, locked: true).contains(.projects))
         let s = try? JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(Settings()))
         ok("settings survive saving", s == Settings())
         return bad == 0

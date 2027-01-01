@@ -5,7 +5,7 @@
 #   --zip      also makes build/Trapdoor.zip, signed without anyone's name, for a release
 set -e
 cd "$(dirname "$0")"
-VERSION=1.0.0
+VERSION=1.1.0
 APP="build/Trapdoor.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 MODE=(-O -whole-module-optimization -num-threads 8); [[ " $* " == *" --fast "* ]] && MODE=(-D TESTING -Onone -whole-module-optimization -num-threads 8)
@@ -32,8 +32,8 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>NSMicrophoneUsageDescription</key><string>Turns what you say into a note while you hold the notch. No audio is saved.</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>Turns what you say into a note, on this Mac.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next events in the calendar widget.</string>
-<key>NSDocumentsFolderUsageDescription</key><string>Shows previews of files you put on the shelf.</string>
-<key>NSDesktopFolderUsageDescription</key><string>Shows previews of files you put on the shelf.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Shows your Obsidian tasks, if you connect a vault, and previews of files you put on the shelf.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Shows your Obsidian tasks, if you connect a vault, and previews of files you put on the shelf.</string>
 <key>NSDownloadsFolderUsageDescription</key><string>Shows previews of files you put on the shelf.</string>
 </dict></plist>
 P

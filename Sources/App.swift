@@ -3,7 +3,7 @@ import Combine
 
 enum App {
     static var folder: URL {
-        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("io.github.sri-kkay.trapdoor")
+        let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(Me.folder)
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]); return u
     }
 }
@@ -23,7 +23,7 @@ enum App {
     func applicationWillTerminate(_ n: Notification) { Caffeine.shared.stop() }
     /// trapdoor://open/<page>, trapdoor://close, trapdoor://settings/<pane>, trapdoor://focus/<minutes>, trapdoor://lockpreview. Useful from Shortcuts.
     func application(_ a: NSApplication, open urls: [URL]) {
-        for u in urls where u.scheme == "trapdoor" {
+        for u in urls where Me.schemes.contains(u.scheme ?? "") {
             let x = u.lastPathComponent
             switch u.host() {
             case "open": if let p = Page(rawValue: x) { NotchModel.shared.pinned = true; NotchModel.shared.open(p) }

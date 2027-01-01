@@ -28,7 +28,7 @@ enum Pane: String, CaseIterable, Identifiable {
         switch self {
         case .general: "hover click open delay haptic swipe login menu bar reset"; case .appearance: "glass black frosted gradient colour color accent theme corner radius shadow size width height rest"
         case .motion: "bounce spring blur speed feel"; case .widgets: "home album lyrics order compact tall dividers"; case .buttons: "icons order left right"; case .live: "waveform bars peek closed battery track volume brightness airpods headphones meeting join calendar zoom"; case .lock: "widgets locked weather music battery lyrics cards bars message countdown clock record"
-        case .music: "spotify apple lyrics cover glow"; case .weather: "city fahrenheit celsius"; case .projects: "todo tasks steps lists projects claude code chats hide needs refresh"; case .focus: "dnd do not disturb block apps websites presets strict"
+        case .music: "spotify apple lyrics cover glow"; case .weather: "city fahrenheit celsius"; case .projects: "todo tasks steps lists projects obsidian vault notes neuralux claude code chats hide needs refresh"; case .focus: "dnd do not disturb block apps websites presets strict"
         case .shelf: "files drag copy history password"; case .snap: "windows tile half third corner gap resize move"; case .voice: "microphone dictate talk speech record notes"; case .assistant: "api key claude model screenshot effort"; case .power: "awake sleep low battery"; case .permissions: "allow privacy access"
         }
     }
@@ -152,7 +152,7 @@ struct GeneralPane: View {
     @EnvironmentObject var p: Prefs
     @State private var rival: NSRunningApplication?
     @State private var sure = false
-    private let rivals = ["com.cshariq.sapphire", "theboringteam.boringnotch", "lo.cafe.NotchNook"]
+    private let rivals = ["theboringteam.boringnotch", "lo.cafe.NotchNook"]
     var body: some View {
         if let rival {
             let name = rival.localizedName ?? "Another notch app"
@@ -295,26 +295,6 @@ struct WeatherPane: View {
         Card(title: "Units") { Switch(title: "Fahrenheit and mph", on: $p.s.fahrenheit).onChange(of: p.s.fahrenheit) { _, _ in Weather.shared.load() } }
     }
     private func search() { Task { found = await Weather.search(q) } }
-}
-struct ProjectsPane: View {
-    @EnvironmentObject var p: Prefs
-    @ObservedObject var x = Projects.shared
-    var body: some View {
-        Card(title: "Your lists", note: "Add to-dos and lists from the To-dos page in the notch. They are saved on this Mac only.") {
-            Row(title: "Open the To-dos page") { Button("Open") { NotchModel.shared.open(.projects) } }
-        }
-        Card(title: "Claude Code", note: "For people who use Claude Code. Shows the last recap, the next step and unanswered questions from each project you worked on in the past two weeks. Trapdoor only reads those chats, and nothing leaves this Mac.") {
-            Switch(title: "Show my Claude Code projects", on: $p.s.readClaude).onChange(of: p.s.readClaude) { _, _ in x.refresh() }
-            if p.s.readClaude {
-                Switch(title: "Show what needs you", on: $p.s.showNeeds)
-                Pick(title: "Refresh every", v: $p.s.projectMinutes, all: [5, 10, 20, 60].map { ($0, "\($0) minutes") })
-                Row(title: "Refresh now") { Button(x.busy ? "Reading" : "Refresh") { x.refresh() }.disabled(x.busy) }
-            }
-        }
-        if p.s.readClaude, !x.found.isEmpty {
-            Card(title: "Projects to show") { ForEach(x.found) { k in Switch(title: k.name, on: Binding(get: { !p.s.hiddenProjects.contains(k.id) }, set: { v in if v { p.s.hiddenProjects.removeAll { $0 == k.id } } else { p.s.hiddenProjects.append(k.id) } })) } }
-        }
-    }
 }
 struct FocusPane: View {
     @EnvironmentObject var p: Prefs

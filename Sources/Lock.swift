@@ -16,7 +16,7 @@ import AppKit
         c.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in MainActor.assumeIsolated { LockScreen.shared.changed(true) } }
         c.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in MainActor.assumeIsolated { LockScreen.shared.changed(false) } }
     }
-    private func changed(_ on: Bool) { locked = on; on && Prefs.shared.s.lockOn ? show() : close() }
+    private func changed(_ on: Bool) { locked = on; on && Prefs.shared.s.lockOn ? show() : close(); NotchController.shared.lock(on && Prefs.shared.s.lockNotch) }
     /// Shows the widgets over the desktop, to arrange them without locking. A second call, or a click outside them, ends it early.
     func preview() {
         if previewing { close(); return }
@@ -48,7 +48,8 @@ import AppKit
         raise(p)
     }
     private func close() { hide?.cancel(); clicks.forEach(NSEvent.removeMonitor); clicks = []; if previewing { previewing = false }; panel?.orderOut(nil); panel?.close(); panel = nil }
-    private func raise(_ p: NSPanel) {
+    /// Moves a window into the layer above the lock screen.
+    func raise(_ p: NSPanel) {
         typealias C = @convention(c) () -> Int32; typealias Make = @convention(c) (Int32, Int32, Int32) -> Int32; typealias Level = @convention(c) (Int32, Int32, Int32) -> Int32
         typealias Show = @convention(c) (Int32, CFArray) -> Int32; typealias Add = @convention(c) (Int32, Int32, CFArray, Int32) -> Int32
         guard let c = Self.f("SLSMainConnectionID", C.self)?(), let make = Self.f("SLSSpaceCreate", Make.self), let level = Self.f("SLSSpaceSetAbsoluteLevel", Level.self),
@@ -303,6 +304,10 @@ struct LockPane: View {
             Switch(title: "Show on the lock screen", on: $p.s.lockOn)
             Row(title: "Full size preview", note: "Shows it over your desktop for 8 seconds. Click Stop, or anywhere outside it, to end it sooner.") { Button(lock.previewing ? "Stop" : "Show") { LockScreen.shared.preview() } }
             Slide(title: "Distance from the top", v: $p.s.lockTop, range: 0.1...0.45) { "\(Int($0 * 100))%" }
+        }
+        Card(title: "Notch", note: "Keeps the notch working while your Mac is locked: music, volume, brightness and battery, and it opens as usual. Your other pages stay closed until you unlock.") {
+            Switch(title: "Use the notch on the lock screen", on: $p.s.lockNotch)
+            if p.s.lockNotch { Switch(title: "Show private widgets too", note: "To-dos, calendar and notes, if they are on your Home page. Anyone near your Mac can read them. Copied text never shows.", on: $p.s.lockNotchAll) }
         }
         Card(title: "Music") {
             Switch(title: "Big album cover", on: $p.s.lockMusic)

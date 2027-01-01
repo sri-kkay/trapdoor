@@ -8,14 +8,14 @@ struct OpenNotch: View {
         let s = prefs.s
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                if model.page == .home { ForEach(s.left) { NotchButtonView(kind: $0) } }
+                if model.page == .home { ForEach(s.left.filter { !model.locked || $0 == .battery }) { NotchButtonView(kind: $0) } }
                 else {
                     Button { model.go(.home) } label: { Image(systemName: "chevron.left").font(.system(size: 11, weight: .bold)).frame(width: 26, height: 26).background(.white.opacity(0.1), in: Circle()).overlay(Circle().stroke(.white.opacity(0.12))) }
                         .buttonStyle(Press()).accessibilityLabel("Back")
                     Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.7)).padding(.leading, 4)
                 }
                 Spacer(minLength: model.hole.width + 12)
-                ForEach(s.right) { NotchButtonView(kind: $0) }
+                ForEach(s.right.filter { !model.locked || $0 == .battery }) { NotchButtonView(kind: $0) }
             }
             .padding(.horizontal, 10).frame(height: 33)
             ZStack {
@@ -30,6 +30,7 @@ struct OpenNotch: View {
             .padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 16)
         }
         .onDrop(of: [.fileURL], isTargeted: nil) { list in
+            guard !model.locked else { return false }
             // The drag itself holds the real file paths. The providers are only a fallback.
             let direct = NSPasteboard(name: .drag).readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
             if direct.isEmpty { for p in list { _ = p.loadObject(ofClass: URL.self) { u, _ in if let u { Task { @MainActor in Shelf.shared.add([u]) } } } } }
@@ -109,15 +110,17 @@ struct BatteryPill: View {
 
 struct HomePage: View {
     @EnvironmentObject var prefs: Prefs
+    @EnvironmentObject var model: NotchModel
     var body: some View {
         let s = prefs.s
         VStack(spacing: 8) {
-        MeetingBar()
+        if model.meetings { MeetingBar().allowsHitTesting(!model.locked) }
         HStack(spacing: 0) {
             if s.widgets.isEmpty { Text("Add widgets in Settings").foregroundStyle(.secondary) }
-            ForEach(Array(s.widgets.enumerated()), id: \.element) { i, w in
+            ForEach(Array(model.widgets.enumerated()), id: \.element) { i, w in
                 if i > 0 { Group { if s.dividers { Rectangle().fill(.white.opacity(0.12)).frame(width: 1).padding(.vertical, 12) } else { Color.clear } }.frame(width: 26) }
                 WidgetView(kind: w, tall: s.homeSize == .tall).frame(width: w.width(s)).frame(maxHeight: .infinity)
+                    .allowsHitTesting(!model.locked || w == .album || w == .player)   // when locked, only the music buttons work
             }
         }
         }
@@ -233,13 +236,14 @@ struct StepRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
             Button {
+                if step.repeats == true { if let l = step.link { NSWorkspace.shared.open(l) }; return }   // Obsidian has to make the next one
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { done = true }
-                Task { try? await Task.sleep(for: .milliseconds(450)); withAnimation(prefs.page) { p.tick(step.id) } }
-            } label: { Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: 14)).foregroundStyle(done ? .green : .white.opacity(0.4)) }.buttonStyle(Press()).accessibilityLabel("Mark done")
+                Task { try? await Task.sleep(for: .milliseconds(450)); withAnimation(prefs.page) { if !p.tick(step.id) { done = false } } }
+            } label: { Image(systemName: done ? "checkmark.circle.fill" : step.repeats == true ? "arrow.triangle.2.circlepath.circle" : "circle").font(.system(size: 14)).foregroundStyle(done ? .green : .white.opacity(0.4)) }.buttonStyle(Press()).accessibilityLabel(step.repeats == true ? "Open in Obsidian" : "Mark done").help(step.repeats == true ? "Repeats, so tick it in Obsidian" : "Mark done")
             Button { if let l = step.link { NSWorkspace.shared.open(l) } } label: {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(step.text).font(.system(size: 12, weight: .medium)).lineLimit(lines).strikethrough(done).multilineTextAlignment(.leading)
-                    if named || !step.time.isEmpty { Text([named ? step.name : "", step.time].filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1) }
+                    if named || !step.time.isEmpty { Text([named ? step.name : "", step.label].filter { !$0.isEmpty }.joined(separator: " · ")).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1) }
                 }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }.buttonStyle(Press()).help(step.text)
         }.opacity(done ? 0.5 : 1)

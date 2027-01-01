@@ -4,7 +4,7 @@ import Security
 
 /// The API key lives in the macOS Keychain, never in a file or in settings.
 enum Key {
-    private static let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "io.github.sri-kkay.trapdoor", kSecAttrAccount as String: "anthropic"]
+    private static let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: Me.keychain, kSecAttrAccount as String: "anthropic"]
     static func get() -> String? {
         var r: CFTypeRef?
         guard SecItemCopyMatching(q.merging([kSecReturnData as String: true]) { $1 } as CFDictionary, &r) == errSecSuccess, let d = r as? Data else { return nil }

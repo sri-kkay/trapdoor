@@ -21,6 +21,11 @@ import ScreenCaptureKit
         p.s = Settings(); p.s.haptics = false; p.s.autoShot = false; p.s.city = "Lisbon"; p.s.theme = .glacier; p.s.fahrenheit = true
         Battery.shared.pose(); Projects.shared.demo(); Clipboard.shared.pose(); Focus.shared.pose(false); Music.shared.pose(cover())
         NotchController.shared.start(); Weather.shared.pose(); await wait(1.5)
+        if CommandLine.arguments.contains("--lock") {   // the lock screen notch, tried over the desktop
+            p.s.lockNotch = true; p.s.widgets = [.projects, .album, .weather, .clipboard]; let n = NotchController.shared
+            n.lock(true); await wait(1); snap("lock-closed", dir); m.pinned = true; m.open(.clipboard); await wait(1.5); snap("lock-open", dir); m.go(.projects); print("stays on home:", m.page == .home)
+            p.s.lockNotchAll = true; await wait(1); snap("lock-open-all", dir); n.lock(false); await wait(1); print("closed after unlocking:", !m.isOpen); m.pinned = true; m.open(.projects); await wait(1.5); snap("unlocked", dir); return
+        }
         if CommandLine.arguments.contains("--snap") { Snap.shared.pose(.left); m.take(.snap); await wait(1); snap("snap", dir); return }
         m.pinned = true
         snap("closed", dir)

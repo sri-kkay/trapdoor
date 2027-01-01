@@ -74,6 +74,7 @@ enum CoverShape: String, Codable, CaseIterable { case square = "Square", circle 
 enum BarStyle: String, Codable, CaseIterable { case dark = "Dark glass", clear = "Clear glass", tinted = "Theme colour", plain = "No background" }
 enum LyricColour: String, Codable, CaseIterable { case album = "Album cover", theme = "Theme", white = "White" }
 
+enum VaultGroup: String, Codable, CaseIterable { case note = "Note", area = "Area, like Neuralux" }
 struct BlockedApp: Codable, Equatable, Identifiable, Hashable { var id: String, name: String }
 
 struct Settings: Codable, Equatable {
@@ -97,6 +98,7 @@ struct Settings: Codable, Equatable {
     var liveMusic = true, liveFocus = true, peekTrack = true, peekBattery = true, peekCaffeine = true, peekCopy = false, peekSeconds = 2.5
     var replaceHUD = true, peekVolume = true, peekBrightness = true, peekPods = true, liveMeetings = true, meetingLead = 10
     // Lock screen
+    var lockNotch = false, lockNotchAll = false
     var lockOn = true, lockMusic = true, lockLyrics = true, lockCover = 340.0, lockBars: [LockItem] = [.weather, .battery, .calendar], lockTop = 0.249, lockDark = 0.45
     var lockLeft: [WidgetKind] = [], lockRight: [WidgetKind] = [], lockTitle = true, lockProgress = true, lockButtons = true
     var lockShape = CoverShape.square, lockCorner = 26.0, lockLyricSize = 13.0, lockLyricColour = LyricColour.album, lockBarStyle = BarStyle.dark
@@ -122,6 +124,7 @@ struct Settings: Codable, Equatable {
     var voiceOn = true, voicePause = true, voiceTime = false, voiceCopy = false
     // Projects
     var readClaude = false, hiddenProjects: [String] = [], projectMinutes = 10, showNeeds = true
+    var vault = "", vaultGroup = VaultGroup.note, vaultSkip = "Templates"   // Obsidian; empty means not connected
     // Assistant
     var model = "claude-opus-5-6", effort = "low", autoShot = true
     // Battery and caffeinate

@@ -145,7 +145,7 @@ swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots do
 
 ## Thanks
 
-The look and the springy opening were inspired by [Sapphire](https://github.com/cshariq/Sapphire), another notch app. Trapdoor is written from scratch and shares no code with it. Weather comes from Open-Meteo and lyrics from LRCLIB.
+Weather comes from Open-Meteo and lyrics from LRCLIB.
 
 Not affiliated with Apple, Spotify or Anthropic.
 

@@ -29,7 +29,7 @@ enum Pane: String, CaseIterable, Identifiable {
         case .general: "hover click open delay haptic swipe login menu bar reset"; case .appearance: "glass black frosted gradient colour color accent theme corner radius shadow size width height rest"
         case .motion: "bounce spring blur speed feel"; case .widgets: "home album lyrics order compact tall dividers"; case .buttons: "icons order left right"; case .live: "waveform bars peek closed battery track volume brightness airpods headphones meeting join calendar zoom"; case .lock: "widgets locked weather music battery lyrics cards bars message countdown clock record"
         case .music: "spotify apple lyrics cover glow"; case .weather: "city fahrenheit celsius"; case .projects: "todo tasks steps lists projects obsidian vault notes neuralux claude code chats hide needs refresh"; case .focus: "dnd do not disturb block apps websites presets strict"
-        case .shelf: "files drag copy history password"; case .snap: "windows tile half third corner gap resize move"; case .voice: "microphone dictate talk speech record notes"; case .assistant: "api key claude model screenshot effort"; case .power: "awake sleep low battery lid closed clamshell"; case .permissions: "allow privacy access"
+        case .shelf: "files drag copy history password"; case .snap: "windows tile half third corner gap resize move"; case .voice: "microphone dictate talk speech record notes"; case .assistant: "api key ai provider claude chatgpt openai gemini google grok mistral deepseek openrouter ollama local model screenshot effort"; case .power: "awake sleep low battery lid closed clamshell"; case .permissions: "allow privacy access"
         }
     }
     static let groups: [(String, [Pane])] = [("General", [.general, .permissions]), ("Notch", [.appearance, .motion, .widgets, .buttons, .live, .lock]), ("Widgets & Content", [.music, .weather, .projects, .focus, .shelf, .snap, .voice, .assistant, .power])]
@@ -347,18 +347,82 @@ struct AssistantPane: View {
     @ObservedObject var a = Assistant.shared
     @State private var key = ""
     @State private var said = ""
+    @State private var address = ""
     var body: some View {
-        Card(title: "Claude API key", note: "Kept in your Mac's Keychain and sent only to Anthropic. Create one at platform.claude.com, under API keys.") {
-            Row(title: a.hasKey ? "A key is saved" : "No key yet", note: said.isEmpty ? nil : said) {
-                HStack { SecureField("sk-ant-...", text: $key).textFieldStyle(.roundedBorder).frame(width: 210); Button("Save") { let k = key; key = ""; said = Key.set(k) ? "Saved. Checking it." : "The Keychain refused to save it."; a.keyChanged(); Task { said = await Assistant.test(k) } }.disabled(key.isEmpty); if a.hasKey { Button("Remove") { Key.set(""); a.keyChanged(); said = "" } } }
+        let ai = a.ai
+        if Me.ais.count > 1 {
+            Card(title: "AI", note: "Choose whose AI answers you. Each one keeps its own key and model. Switching starts a new chat.") {
+                Pick(title: "Provider", v: $p.s.ai, all: Me.ais.map { ($0, $0.title) })
+                if ai == .other {
+                    Row(title: "Address", note: "For any service or app that works with OpenAI's format, like LM Studio at localhost:1234/v1.") {
+                        HStack { TextField("https://example.com/v1", text: $address).textFieldStyle(.roundedBorder).frame(width: 210).onSubmit(move); Button("Save", action: move).disabled(address.isEmpty) }
+                    }
+                }
+                if !ai.usesKey || (!said.isEmpty && ai == .other) { Row(title: ai.usesKey ? "Status" : "No key needed", note: said.isEmpty ? nil : said) { Button("Check again", action: look).disabled(a.loading) } }
+            }.onAppear { address = p.s.aiURL; look() }.onChange(of: p.s.ai) { key = ""; said = ""; address = p.s.aiURL; look() }
+        }
+        if ai.usesKey {
+            Card(title: ai == .other ? "API key" : "\(ai.name) API key", note: ai.note) {
+                Row(title: a.saved ? "A key is saved" : "No key yet", note: said.isEmpty || ai == .other ? nil : said) {
+                    HStack { SecureField(ai.hint, text: $key).textFieldStyle(.roundedBorder).frame(width: 210).accessibilityLabel("API key"); Button("Save") { let k = key; key = ""; if Key.set(k, ai) { a.keyChanged(); check(k) } else { said = "The Keychain refused to save it." } }.disabled(key.isEmpty); if a.saved { Button("Remove") { Key.set("", ai); a.keyChanged(); said = "" } } }
+                }
             }
         }
         Card(title: "Answers") {
-            Pick(title: "Model", v: $p.s.model, all: Assistant.models)
-            Pick(title: "Thinking", note: "More thinking is slower and costs more.", v: $p.s.effort, all: [("low", "Quick"), ("medium", "Balanced"), ("high", "Thorough")])
+            if ai == .claude { Pick(title: "Model", v: $p.s.model, all: Assistant.models) } else { ModelRow() }
+            Pick(title: "Thinking", note: ai == .claude ? "More thinking is slower and costs more." : "More thinking is slower and costs more. Models without this setting ignore it.", v: $p.s.effort, all: [("low", "Quick"), ("medium", "Balanced"), ("high", "Thorough")])
             Switch(title: "Take a screenshot when it opens", note: "The picture stays on this Mac until you send a question.", on: $p.s.autoShot)
         }
     }
+    private func check(_ k: String) { let ai = a.ai; said = "Checking."; Task { let t = await a.test(k); if ai == a.ai { said = t } } }
+    /// Fills the model list when the page opens, if the service is set up.
+    private func look() { if a.ai != .claude, a.hasKey { check(a.ai.usesKey ? Key.get(a.ai) ?? "" : "") } }
+    /// A key belongs to one address, so a new address starts without it.
+    private func move() {
+        guard let t = AI.address(address) else { said = "Use an address that starts with https://, or one on this Mac like localhost:1234/v1."; return }
+        address = t
+        if t != p.s.aiURL { Key.set("", .other); p.s.aiModels[AI.other.rawValue] = nil; p.s.aiURL = t }
+        look()
+    }
+}
+/// Picks a model from the provider's own list. Some have hundreds, so it can be searched.
+struct ModelRow: View {
+    @EnvironmentObject var p: Prefs
+    @ObservedObject var a = Assistant.shared
+    @State private var open = false
+    @State private var find = ""
+    private var found: [AIModel] { let f = find.trimmingCharacters(in: .whitespaces); return f.isEmpty ? a.models : a.models.filter { $0.name.localizedCaseInsensitiveContains(f) || $0.id.localizedCaseInsensitiveContains(f) } }
+    var body: some View {
+        Row(title: "Model", note: !a.hasKey ? (a.ai == .other ? "Add an address first." : "Add your key first, then choose.") : a.loading ? "Loading the list." : a.model?.sees == false ? "This model can't read pictures, so no screenshots are taken." : nil) {
+            Button { find = ""; open = true } label: { HStack(spacing: 6) { Text(a.model?.name ?? "Choose a model").lineLimit(1).truncationMode(.middle); Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary) }.frame(maxWidth: 260) }
+                .fixedSize().disabled(!a.hasKey).accessibilityLabel("Model: \(a.model?.name ?? "none chosen")")
+                .popover(isPresented: $open, arrowEdge: .bottom) { list }
+        }
+    }
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Search, or type a model's name", text: $find).textFieldStyle(.roundedBorder).onSubmit { if let m = found.first ?? typed { pick(m) } }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 1) {
+                    ForEach(found) { m in line(m, m.name == m.id ? nil : m.id) }
+                    if let t = typed { line(t, "Use exactly what I typed") }
+                    if found.isEmpty, typed == nil { Text(a.loading ? "Loading the list." : "No list yet. Type the model's name above.").font(.system(size: 12)).foregroundStyle(.secondary).padding(8) }
+                }
+            }
+        }.padding(12).frame(width: 340, height: 340)
+    }
+    private var typed: AIModel? { let f = find.trimmingCharacters(in: .whitespaces); return f.isEmpty || a.models.contains { $0.id == f } ? nil : AIModel(id: f, name: f) }
+    private func line(_ m: AIModel, _ note: String?) -> some View {
+        Button { pick(m) } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) { Text(m.name).font(.system(size: 12.5, weight: .medium)); if let note { Text(note).font(.system(size: 10.5)).foregroundStyle(.secondary) } }.lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 4)
+                if m.sees == false { Text("Text only").font(.system(size: 10.5)).foregroundStyle(.secondary) }
+                if m.id == a.model?.id { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)) }
+            }.padding(.horizontal, 8).padding(.vertical, 5).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+    private func pick(_ m: AIModel) { p.s.aiModels[a.ai.rawValue] = m; open = false }
 }
 struct PowerPane: View {
     @EnvironmentObject var p: Prefs

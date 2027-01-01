@@ -27,7 +27,7 @@ Free, open source, no account, no tracking.
 - **File shelf.** Drag files to the notch to keep them handy, then drag them out or AirDrop them.
 - **Clipboard.** Search and reuse what you copied. Copies that password managers mark as secret are skipped.
 - **Notes.** One quick note that saves itself. Hold the notch and talk to add to it by voice.
-- **Assistant.** Ask Claude about what's on your screen, with your own API key.
+- **Assistant.** Ask an AI about what's on your screen, with your own API key. [Choose the provider and model](#assistant): Claude, ChatGPT, Gemini, Grok, Mistral, DeepSeek, OpenRouter, a model running on your Mac, or any service that works with OpenAI's format.
 
 **Everywhere else**
 - **Window snapping.** Drag a window to the notch and drop it on a half, a third or a corner.
@@ -37,7 +37,7 @@ Free, open source, no account, no tracking.
 
 | To-dos | Assistant |
 |---|---|
-| ![To-do lists in the notch](docs/todos.png) | ![Asking Claude about an error](docs/assistant.png) |
+| ![To-do lists in the notch](docs/todos.png) | ![Asking the assistant about an error](docs/assistant.png) |
 
 | Focus | Clipboard |
 |---|---|
@@ -105,6 +105,14 @@ That last one is powerful: it lets an app control your Mac. Skip it if you don't
 
 After an update, macOS may ask for these again. That's another effect of the app not being registered with Apple.
 
+## Assistant
+
+1. Open Settings → Assistant and choose a provider.
+2. Paste your API key and click **Save**. Ollama needs no key.
+3. Choose a model. The list comes from the provider, so new models show up by themselves. For Claude there are three to pick from.
+
+For anything else, choose **Other** and enter its address, like `localhost:1234/v1` for LM Studio. Addresses on the internet must use https. Providers charge for what you use, and prices differ a lot between models.
+
 ## Privacy
 
 Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf, clipboard history and Obsidian tasks stay on your Mac. It goes online only for these:
@@ -114,10 +122,10 @@ Trapdoor has no server, no account and no analytics. Your to-dos, notes, shelf, 
 | [open-meteo.com](https://open-meteo.com) | Every 15 minutes, for weather | The coordinates of the city you chose. If you search for a city, what you typed |
 | [lrclib.net](https://lrclib.net) | When a song starts, for lyrics (you can turn this off) | The song's title, artist, album and length |
 | Spotify's image server | When a Spotify song starts | A request for the album cover |
-| [Anthropic](https://www.anthropic.com) | Only when you ask the assistant something, or save a key | Your question, the conversation so far, and the screenshot if one is attached |
+| The AI provider you choose, and only that one | When you ask the assistant something, save a key, or open its settings to load the list of models | Your key. When you ask: your question, the conversation so far, and the screenshot if one is attached. With Ollama nothing leaves your Mac, unless you pick one of its cloud models |
 
-- Your API key is kept in the macOS Keychain.
-- When you open the Assistant page, it takes a screenshot if you've added a key and allowed Screen Recording. You see it first, you can remove it, and it's only sent with your question. Turn this off in Settings → Assistant.
+- Your API keys are kept in the macOS Keychain, one per provider. Switching provider starts a new chat, so one never sees what you told another.
+- When you open the Assistant page, it takes a screenshot if you've set up an AI that can read pictures and allowed Screen Recording. You see it first, you can remove it, and it's only sent with your question. Turn this off in Settings → Assistant.
 - Clipboard history is forgotten when you quit, unless you choose to keep it.
 - The notch stays off the lock screen until you turn it on. Even then it hides to-dos, calendar and notes unless you allow them, and never shows copied text.
 - Voice notes are turned into text on your Mac. No audio is saved.
@@ -160,7 +168,7 @@ swiftc -O scripts/pictures.swift -o /tmp/pictures && /tmp/pictures /tmp/shots do
 
 Weather comes from Open-Meteo and lyrics from LRCLIB.
 
-Not affiliated with Apple, Spotify, Anthropic or Obsidian.
+Not affiliated with Apple, Spotify, Obsidian or any of the AI providers.
 
 ## License
 
@@ -173,4 +181,4 @@ Two things the app downloads have their own terms:
 | Weather | [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Trapdoor rounds the numbers and adds its own icons. The free service is [for non-commercial use](https://open-meteo.com/en/terms), so if you sell a version of this app, get a paid plan or switch services |
 | Lyrics | Fetched from [LRCLIB](https://lrclib.net) and not included in this repo. Lyrics belong to their own copyright holders |
 
-Apple, Mac, MacBook, Apple Music, Spotify, Claude and other names belong to their owners. They're used only to say what Trapdoor works with.
+Apple, Mac, MacBook, Apple Music, Spotify, Claude, ChatGPT, Gemini and other names belong to their owners. They're used only to say what Trapdoor works with.

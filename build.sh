@@ -5,7 +5,7 @@
 #   --zip      also makes build/Trapdoor.zip, signed without anyone's name, for a release
 set -e
 cd "$(dirname "$0")"
-VERSION=1.2.0
+VERSION=1.3.0
 APP="build/Trapdoor.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" build/icon.iconset
 MODE=(-O -whole-module-optimization -num-threads 8); [[ " $* " == *" --fast "* ]] && MODE=(-D TESTING -Onone -whole-module-optimization -num-threads 8)
@@ -29,6 +29,7 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>LSUIElement</key><true/>
 <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>io.github.sri-kkay.trapdoor</string><key>CFBundleURLSchemes</key><array><string>trapdoor</string></array></dict></array>
 <key>NSAppleEventsUsageDescription</key><string>Shows and controls your music, and closes distracting websites while you focus.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 <key>NSMicrophoneUsageDescription</key><string>Turns what you say into a note while you hold the notch. No audio is saved.</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>Turns what you say into a note, on this Mac.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next events in the calendar widget.</string>

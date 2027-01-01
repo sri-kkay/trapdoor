@@ -126,14 +126,15 @@ struct Settings: Codable, Equatable {
     var readClaude = false, hiddenProjects: [String] = [], projectMinutes = 10, showNeeds = true
     var vault = "", vaultGroup = VaultGroup.note, vaultSkip = "Templates"   // Obsidian; empty means not connected
     // Assistant
-    var model = "claude-opus-5-6", effort = "low", autoShot = true
+    var ai = AI.claude, model = "claude-opus-5-6", effort = "low", autoShot = true
+    var aiModels: [String: AIModel] = [:], aiURL = ""   // the model picked for each other service, and the address for your own
     // Battery and caffeinate
     var batteryTime = true, lowBattery = 20, caffeineMinutes = 0, caffeineDisplay = true, lidMode = LidMode.sleep, lidLimit = 20
 }
 
 @MainActor final class Prefs: ObservableObject {
     static let shared = Prefs()
-    @Published var s: Settings { didSet { if s != oldValue { save() } } }
+    @Published var s: Settings { didSet { if s != oldValue { save() }; if s.ai != oldValue.ai || s.aiURL != oldValue.aiURL { Assistant.shared.aiChanged() } } }
     private init() {
         var out = Settings()
         let d = JSONEncoder()

@@ -208,7 +208,7 @@ struct AssistantPage: View {
     @FocusState private var on: Bool
     private let purple = Color(red: 0.68, green: 0.45, blue: 1)
     var body: some View {
-        if !a.hasKey { VStack(spacing: 10) { message("key.fill", "Add your Claude API key", "It is kept in your Mac's Keychain."); Button { SettingsWindow.show(.assistant) } label: { Chip(text: "Open settings", on: true, tint: purple) }.buttonStyle(Press()) } }
+        if !a.ready { VStack(spacing: 10) { if a.hasKey { message("sparkle", "Choose a model", "\(a.ai.name) is connected. Pick which model answers.") } else if Me.ais.count > 1 { message("key.fill", "Choose your AI", "Pick a provider in Settings and add your key. It is kept in your Mac's Keychain.") } else { message("key.fill", "Add your Claude API key", "It is kept in your Mac's Keychain.") }; Button { SettingsWindow.show(.assistant) } label: { Chip(text: "Open settings", on: true, tint: purple) }.buttonStyle(Press()) } }
         else {
             VStack(spacing: 10) {
                 if !a.turns.isEmpty { chat }

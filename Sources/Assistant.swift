@@ -8,12 +8,15 @@ enum Key {
     static func get(_ ai: AI) -> String? {
         var r: CFTypeRef?
         guard SecItemCopyMatching(q(ai).merging([kSecReturnData as String: true]) { $1 } as CFDictionary, &r) == errSecSuccess, let d = r as? Data else { return nil }
-        return String(data: d, encoding: .utf8)
+        let k = String(decoding: d, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return k.isEmpty ? nil : k
     }
     @discardableResult static func set(_ k: String, _ ai: AI) -> Bool {
-        SecItemDelete(q(ai) as CFDictionary)
-        let k = k.trimmingCharacters(in: .whitespacesAndNewlines)
-        return k.isEmpty || SecItemAdd(q(ai).merging([kSecValueData as String: Data(k.utf8)]) { $1 } as CFDictionary, nil) == errSecSuccess
+        // After an update, macOS won't let the app delete a key that an older version saved, but it may still change it. So change first, and blank what can't be deleted.
+        let k = k.trimmingCharacters(in: .whitespacesAndNewlines), new = Data((k.isEmpty ? " " : k).utf8)   // macOS ignores a change to nothing, so a space stands for no key
+        if k.isEmpty, [errSecSuccess, errSecItemNotFound].contains(SecItemDelete(q(ai) as CFDictionary)) { return true }
+        let s = SecItemUpdate(q(ai) as CFDictionary, [kSecValueData as String: new] as CFDictionary)
+        return s == errSecSuccess || (s == errSecItemNotFound && !k.isEmpty && SecItemAdd(q(ai).merging([kSecValueData as String: new]) { $1 } as CFDictionary, nil) == errSecSuccess)
     }
 }
 

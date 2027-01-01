@@ -364,7 +364,7 @@ struct AssistantPane: View {
         if ai.usesKey {
             Card(title: ai == .other ? "API key" : "\(ai.name) API key", note: ai.note) {
                 Row(title: a.saved ? "A key is saved" : "No key yet", note: said.isEmpty || ai == .other ? nil : said) {
-                    HStack { SecureField(ai.hint, text: $key).textFieldStyle(.roundedBorder).frame(width: 210).accessibilityLabel("API key"); Button("Save") { let k = key; key = ""; if Key.set(k, ai) { a.keyChanged(); check(k) } else { said = "The Keychain refused to save it." } }.disabled(key.isEmpty); if a.saved { Button("Remove") { Key.set("", ai); a.keyChanged(); said = "" } } }
+                    HStack { SecureField(ai.hint, text: $key).textFieldStyle(.roundedBorder).frame(width: 210).accessibilityLabel("API key"); Button("Save") { let k = key; key = ""; if Key.set(k, ai) { a.keyChanged(); check(k) } else { said = "The Keychain refused to save it." } }.disabled(key.isEmpty); if a.saved { Button("Remove") { said = Key.set("", ai) ? "" : "The Keychain refused to remove it."; a.keyChanged() } } }
                 }
             }
         }
@@ -381,7 +381,10 @@ struct AssistantPane: View {
     private func move() {
         guard let t = AI.address(address) else { said = "Use an address that starts with https://, or one on this Mac like localhost:1234/v1."; return }
         address = t
-        if t != p.s.aiURL { Key.set("", .other); p.s.aiModels[AI.other.rawValue] = nil; p.s.aiURL = t }
+        if t != p.s.aiURL {
+            guard Key.set("", .other) else { said = "The Keychain refused to remove the old address's key, so the address stays the same."; return }
+            p.s.aiModels[AI.other.rawValue] = nil; p.s.aiURL = t
+        }
         look()
     }
 }

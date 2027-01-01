@@ -28,6 +28,7 @@ import ScreenCaptureKit
         m.open(.home); await wait(1.6); snap("home", dir)
         for t in [Theme.berry, .lagoon, .album] { p.s.theme = t; await wait(0.6); snap("home-\(t)", dir) }
         p.s.theme = .glacier
+        p.s.homeSize = .compact; await wait(1); snap("home-compact", dir); p.s.homeSize = .tall
         m.go(.projects); await wait(1.2); snap("todos", dir)
         m.go(.focus); await wait(1.2); snap("focus-pick", dir)
         Focus.shared.pose(true); await wait(1); snap("focus", dir); Focus.shared.pose(false)

@@ -151,4 +151,13 @@ Not affiliated with Apple, Spotify or Anthropic.
 
 ## License
 
-[MIT](LICENSE)
+Trapdoor's code, icon and pictures are under the [MIT License](LICENSE). You can use, change and share them, even in something you sell, as long as you keep the copyright notice. There is no warranty.
+
+Two things the app downloads have their own terms:
+
+| What | Terms |
+|---|---|
+| Weather | [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Trapdoor rounds the numbers and adds its own icons. The free service is [for non-commercial use](https://open-meteo.com/en/terms), so if you sell a version of this app, get a paid plan or switch services |
+| Lyrics | Fetched from [LRCLIB](https://lrclib.net) and not included in this repo. Lyrics belong to their own copyright holders |
+
+Apple, Mac, MacBook, Apple Music, Spotify, Claude and other names belong to their owners. They're used only to say what Trapdoor works with.

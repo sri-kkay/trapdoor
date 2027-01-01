@@ -175,6 +175,11 @@ struct GeneralPane: View {
             Switch(title: "Show a menu bar icon", on: $p.s.menuBarIcon)
             Row(title: "Reset every setting", note: "Your API key, shelf and notes stay.") { Button("Reset") { sure = true }.confirmationDialog("Reset every setting to its default?", isPresented: $sure) { Button("Reset settings", role: .destructive) { p.reset() } } }
         }
+        Card(title: "Licenses", note: "Trapdoor is free and open source under the MIT License, with no warranty.") {
+            Row(title: "Trapdoor", note: "Copyright 2026 sri-kkay") { Button("Read the license") { if let u = Bundle.main.url(forResource: "LICENSE", withExtension: "txt") { NSWorkspace.shared.open(u) } } }
+            Row(title: "Weather data by Open-Meteo.com", note: "CC BY 4.0. Trapdoor rounds the numbers and adds its own icons.") { HStack { Link("Website", destination: URL(string: "https://open-meteo.com/")!); Link("License", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!) } }
+            Row(title: "Lyrics from LRCLIB", note: "Lyrics belong to their own copyright holders.") { Link("Website", destination: URL(string: "https://lrclib.net")!) }
+        }
     }
     private func look() { rival = rivals.lazy.compactMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0).first }.first }
 }

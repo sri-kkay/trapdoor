@@ -12,7 +12,7 @@ MODE=(-O -whole-module-optimization -num-threads 8); [[ " $* " == *" --fast "* ]
 ( [ -f build/icon.icns ] || { swift scripts/icon.swift build/icon.iconset && iconutil -c icns build/icon.iconset -o build/icon.icns; } ) & ICON=$!
 swiftc $MODE -swift-version 5 -parse-as-library -target arm64-apple-macos26.0 -file-prefix-map "$PWD=." Sources/*.swift -o "$APP/Contents/MacOS/Trapdoor"
 wait $ICON
-cp build/icon.icns Resources/* "$APP/Contents/Resources/"
+cp build/icon.icns Resources/* "$APP/Contents/Resources/"; cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 cat > "$APP/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -24,6 +24,7 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleVersion</key><string>1</string>
+<key>NSHumanReadableCopyright</key><string>Copyright © 2026 sri-kkay. MIT License.</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>io.github.sri-kkay.trapdoor</string><key>CFBundleURLSchemes</key><array><string>trapdoor</string></array></dict></array>

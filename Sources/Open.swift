@@ -259,6 +259,7 @@ struct WeatherWidget: View {
                         Text("\(t)°").font(.system(size: 36, weight: .bold)).contentTransition(.numericText())
                         Text(prefs.s.city.split(separator: ",").first.map(String.init) ?? "").font(.system(size: 12, weight: .semibold)).lineLimit(1)
                         Text(Weather.words(w.code)).font(.system(size: 11)).foregroundStyle(.secondary)
+                        if !tall { credit }
                     }
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 5) { small("wind", "\(w.wind)"); small("drop.fill", "\(w.rain)%"); small("humidity", "\(w.humidity)%") }
@@ -273,11 +274,13 @@ struct WeatherWidget: View {
                             }.frame(maxWidth: .infinity)
                         }
                     }
-                    Text("High \(w.high)°, low \(w.low)°").font(.system(size: 10.5)).foregroundStyle(.secondary)
+                    HStack(spacing: 10) { Text("High \(w.high)°, low \(w.low)°").font(.system(size: 10.5)).foregroundStyle(.secondary); credit }
                 }
             }
         } else { Text(w.failed ? "Weather is offline" : "Loading weather").font(.system(size: 12)).foregroundStyle(.secondary) }
     }
+    /// Open-Meteo's license (CC BY 4.0) asks for this link wherever its data shows.
+    private var credit: some View { Link("Open-Meteo", destination: URL(string: "https://open-meteo.com/")!).font(.system(size: 9.5)).foregroundStyle(.secondary).help("Weather data by Open-Meteo.com") }
     private func small(_ i: String, _ t: String) -> some View { HStack(spacing: 4) { Image(systemName: i).font(.system(size: 9)).foregroundStyle(.secondary); Text(t).font(.system(size: 11, weight: .semibold)) } }
 }
 

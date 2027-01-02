@@ -147,14 +147,14 @@ struct AlbumWidget: View {
         VStack(spacing: 6) {
             ZStack {
                 if s.coverGlow, let a = music.art { Image(nsImage: a).resizable().frame(width: s.coverSize, height: s.coverSize).blur(radius: 22).opacity(music.playing ? 0.55 : 0.2) }
-                Cover(size: s.coverSize, radius: s.coverRadius).scaleEffect(music.playing ? 1 : 0.94)
+                Cover(size: s.coverSize, radius: s.coverRadius).scaleEffect(music.playing ? 1 : 0.94).onTapGesture(count: 2) { music.reveal() }
                 if over, music.track != nil {
-                    RoundedRectangle(cornerRadius: s.coverRadius, style: .continuous).fill(.black.opacity(0.45)).frame(width: s.coverSize, height: s.coverSize)
+                    RoundedRectangle(cornerRadius: s.coverRadius, style: .continuous).fill(.black.opacity(0.45)).frame(width: s.coverSize, height: s.coverSize).onTapGesture(count: 2) { music.reveal() }   // behind the buttons: around them, it held up their bounce
                     VStack(spacing: 10) { Controls(size: 17); Scrubber().frame(width: s.coverSize - 26) }.transition(.opacity)
                 }
             }
             .frame(width: s.coverSize, height: s.coverSize)
-            .onHover { h in withAnimation(.easeOut(duration: 0.18)) { over = h } }.onTapGesture(count: 2) { music.reveal() }
+            .onHover { h in withAnimation(.easeOut(duration: 0.18)) { over = h } }
             .animation(.spring(response: 0.45, dampingFraction: 0.6), value: music.playing)
             if let t = music.track {
                 VStack(spacing: 1) {
